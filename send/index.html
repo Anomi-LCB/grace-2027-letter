@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f5ee"><meta name="robots" content="noindex,nofollow">
+<base href="../"><title>은혜의 편지 · 2027 새해 연하장 만들기</title>
+<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="은혜의 편지 · 새해 연하장 만들기"><meta property="og:description" content="스물다섯 편의 새해 인사 중 한 편에 마음을 담아 보내세요."><meta property="og:url" content="https://anomi-lcb.github.io/grace-2027-letter/send/"><meta property="og:image" content="https://anomi-lcb.github.io/grace-2027-letter/og/letter-0-12.jpg?v=14"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="icon" href="seal.svg"><link rel="stylesheet" href="studio.css?v=17"></head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="icon-send" viewBox="0 0 24 24"><path d="M3 9 21 3l-6 18-4-8-8-4zm8 4L21 3"/></symbol>
+<symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 1 0-7-7l-1.4 1.4M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 1 0 7 7l1.4-1.4"/></symbol>
+<symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 20 19 5M6 5h13v13"/></symbol>
+<symbol id="icon-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+<symbol id="icon-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="icon-save" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></symbol>
+<symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12Q6 4.7 12 4.7T22 12Q18 19.3 12 19.3T2 12Z"/><circle cx="12" cy="12" r="3.1"/></symbol><symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-7-2-10-1v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1zm0 0v14"/></symbol>
+<symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V3H3v13h5"/></symbol>
+</defs></svg>
+<header><div class="bound"><div class="brand"><svg viewBox="0 0 46 50" aria-hidden="true"><path d="M4 43V23a19 19 0 0 1 38 0v20ZM8 43V23a15 15 0 0 1 30 0v20M5 28l18 10 18-10M5 43l13-8M41 43 28 35M23 13v17M17 19h12"/></svg><span>은혜의 편지</span><b>2027</b></div>
+<button id="help"><svg><use href="#icon-book"/></svg>보내는 방법</button></div></header>
+<main class="bound"><section class="catalog">
+<div class="heading"><div><span class="over">NEW YEAR COLLECTION</span><h1>마음을 담을 연하장</h1></div><button id="expand">전체 보기 <span>＋</span></button></div>
+<div class="filters" id="filters" aria-label="주제별로 고르기"></div>
+<div id="shelf" aria-label="연하장 목록"></div>
+</section>
+<aside id="composer"><div class="righthead"><h2>보낼 편지</h2><button id="reset" type="button">초기화</button></div>
+<div class="preview"><img id="og" alt="카카오톡 링크에 표시할 대표 이미지" width="1200" height="630"><div class="caption"><span>카카오톡 링크 미리보기</span><button id="look">완성 편지 보기 <span>↗</span></button></div></div>
+<div class="form">
+<label class="group">공동체<select id="audience"><option value="0">개인 · 일반</option><option value="1">태영아부</option><option value="2">선한이웃선교팀</option><option value="3">신혼교구</option></select></label>
+<label id="nameField"><span>받는 분 <em>선택</em></span><input id="recipient" type="text" maxlength="18" placeholder="예) 김은혜 집사" autocomplete="off"></label>
+<div id="senderFields" class="senderFields"></div>
+</div>
+<div class="postscript"><span id="dear"></span><i></i><span id="by"></span></div>
+<button id="editText"><svg viewBox="0 0 24 24"><path d="M5 19l4-1 12-12-4-4L5 14l-1 6 6-1M14 5l4 4M4 22h16"/></svg><span>문구와 편지 수정</span></button><p class="privacy">받는 분 이름을 비우면 전체 인사로, 보내는 분 이름을 비우면 서명 없이 보내요. 이름과 직함은 링크에 포함됩니다.</p>
+<div id="buttons"><button id="copyInvite" class="mainbtn"><svg><use href="#icon-copy"/></svg>카톡 문구와 링크 복사</button>
+<div class="options"><button id="copyLink"><svg><use href="#icon-link"/></svg>링크만</button><button id="device"><svg><use href="#icon-send"/></svg>공유</button><a id="preview" target="_blank" rel="noopener"><svg><use href="#icon-play"/></svg>연하장 열기</a></div></div>
+<details id="contents"><summary>보낼 문구 확인</summary><textarea id="message" readonly rows="5" aria-label="카카오톡에 보낼 문구와 주소"></textarea></details>
+</aside></main>
+<dialog id="editor" aria-labelledby="editTitle">
+ <div class="editTop"><div><small id="editingName"></small><h2 id="editTitle">문구와 편지 수정</h2></div><button type="button" class="exit" aria-label="수정 취소"><svg><use href="#icon-close"/></svg></button></div>
+ <div class="pickMode" role="group" aria-label="수정할 부분"><button data-section="letterEdit" aria-pressed="true">편지 내용</button><button data-section="stepEdit" aria-pressed="false">장면별 문구</button><button data-section="kakaoEdit" aria-pressed="false">카톡 인사말</button></div>
+ <div class="editScroll">
+  <div id="letterEdit">
+   <label>첫인사<textarea id="lead9" rows="2" maxlength="60"></textarea></label>
+   <label>편지 본문 <small id="count9"></small><textarea id="body9" rows="8" maxlength="320"></textarea></label>
+   <label>마무리 인사<input id="closing9" maxlength="32"></label>
+   <p>받는 분과 서명에는 보내기 화면에 입력한 이름과 직함이 반영됩니다.</p>
+  </div>
+  <div id="stepEdit" hidden><div id="verseFields"></div></div>
+  <div id="kakaoEdit" hidden><label>링크와 함께 보낼 글<textarea id="invite9" maxlength="450" rows="8"></textarea></label><p>편지 링크와 서명은 아래에 자동으로 붙습니다. 카톡 대표 이미지는 작품과 공동체에 따라 정해집니다.</p></div>
+  <p id="editNotice">수정한 내용은 이 창을 열어 둔 동안 작품별로 유지됩니다. 공유한 링크를 가진 분은 편지 내용을 볼 수 있습니다.</p>
+ </div>
+ <div class="editActions"><button id="original9">원문 불러오기</button><button id="apply9" class="mainbtn">적용하고 미리보기</button></div>
+ <div id="error9" role="alert"></div>
+</dialog>
+
+<dialog id="guide"><button class="exit" aria-label="닫기"><svg><use href="#icon-close"/></svg></button><h2>카카오톡으로 보내기</h2><ol><li>그림마다 있는 ‘미리보기’를 누르세요. 완성 편지와 애니메이션, 카톡 이미지를 비교한 뒤 ‘이 편지지 선택’을 눌러 주세요.</li><li>받는 분을 고르세요. ‘김은혜’는 ‘김은혜님께’, ‘김은혜 집사’는 ‘김은혜 집사님께’로 표시됩니다. 이미 적은 ‘님’이나 ‘님께’는 다시 붙지 않습니다.</li><li>보내는 분의 이름을 적고 직함을 고르세요. ‘직함 없음’을 고르면 이름 뒤에 ‘올림’만 붙어요. 목록에 없는 직함은 ‘직접 입력’으로 적을 수 있습니다. 이름을 비우면 서명 없이 보냅니다.</li><li>‘문구와 편지 수정’에서 첫인사, 본문, 마무리, 장면과 카톡 인사말을 바꿀 수 있어요. 수정 후에는 새 링크를 복사하세요.</li><li>‘완성 편지 보기’에서 글과 이름을 확인하세요. ‘연하장 열기’를 누르면 받는 분처럼 처음부터 감상할 수 있습니다.</li><li>‘카톡 문구와 링크 복사’를 누른 뒤 카카오톡 대화창에 붙여 넣어 보내세요. 휴대폰에서는 ‘공유’를 눌러 카카오톡을 선택할 수도 있습니다.</li></ol><p>이름을 적은 링크는 해당 성도님께만 보내 주세요. 카카오톡 미리보기에는 개인 이름이 표시되지 않습니다.</p></dialog>
+<dialog id="paper" aria-labelledby="paperTitle">
+ <div class="sheetTop"><span id="counter"></span><b id="paperTitle" aria-live="polite"></b><button class="exit" aria-label="미리보기 닫기"><svg><use href="#icon-close"/></svg></button></div>
+ <div class="viewModes" role="group" aria-label="미리보기 방식">
+  <button data-view="letter" aria-pressed="true">완성 편지</button>
+  <button data-view="motion" aria-pressed="false"><svg><use href="#icon-play"/></svg>애니메이션</button>
+  <button data-view="cover" aria-pressed="false">카톡 이미지</button>
+ </div>
+ <div id="viewer">
+  <div id="status8" role="status"></div><img alt="" id="final" hidden>
+  <div id="coverSheet" hidden><img alt="" id="coverImage"><p id="coverCaption"></p></div>
+  <div id="theater" hidden></div>
+ </div>
+ <div class="pager">
+  <button id="backDesign" aria-label="이전 편지지"><svg><path d="m14 4-8 5 8 5"/></svg>이전</button>
+  <a id="download" aria-label="완성 편지 이미지 저장"><svg><use href="#icon-save"/></svg>저장</a>
+  <button id="useDesign" class="mainbtn">이 편지지 선택</button>
+  <button id="nextDesign" aria-label="다음 편지지">다음<svg><path d="m5 4 8 5-8 5"/></svg></button>
+ </div>
+</dialog>
+
+<div id="tip" role="status" aria-live="polite"></div>
+<script src="letters.js?v=17"></script><script src="sender.js?v=17"></script><script src="silk.js"></script><script src="paint.js?v=17"></script><script src="studio.js?v=17"></script></body></html>

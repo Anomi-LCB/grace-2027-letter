@@ -96,7 +96,7 @@ const isPresent=/^#n=/.test(location.hash)||new URLSearchParams(location.search)
 let greetingPlayer=null,opening=null;
 if(isPresent){
  stage.inert=true;stage.hidden=true;
- const css=document.createElement('link');css.href='voiced.css?v=29';css.rel='stylesheet';document.head.append(css);
+ const css=document.createElement('link');css.href='voiced.css?v=31';css.rel='stylesheet';document.head.append(css);
  opening=document.createElement('div');opening.id='openingLetter';opening.setAttribute('role','status');opening.textContent='음성 편지를 열고 있습니다.';document.body.prepend(opening);
 }
 window.addEventListener('hashchange',()=>{
@@ -636,7 +636,7 @@ async function setup(){
  if(isPresent){
   let post;
   try{
-   post=await import(new URL('parcel.js?v=30',document.baseURI).href);
+   post=await import(new URL('parcel.js?v=31',document.baseURI).href);
    const item=await post.receipt();
    recipient=item.person;g=address(item.team,recipient);sign=shareSign=item.signature;titleHint=item.params.get('tlen');
    greetingPlayer=post.attach(item,{

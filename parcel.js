@@ -4,7 +4,7 @@ const dispatchBase='https://winter-letters-delivery.anomi-7.chatgpt.site/deliver
 const verificationJwk={"kty":"EC","crv":"P-256","x":"sx3R3ysz2MR7Q_9y7-aNjhwrkAcwSu5x1sP6RVqat4U","y":"4BEPtxd-5DPCV6wXQfG9HlJszIUvwiTt4NbKG0Sqhew"};
 const ecConfig={name:'ECDSA',namedCurve:'P-256'};
 const signatureConfig={name:'ECDSA',hash:'SHA-256'};
-const proofCode=0x474c3239,voidCode=0x47523239,limit29=3200000;
+const proofCode=0x474c3239,voidCode=0x47523239,limit29=12000000;
 const toToken=data=>btoa(String.fromCharCode(...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 function readToken(s){
  if(typeof s!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(s))throw Error('format');
@@ -21,7 +21,7 @@ const verifyHeader=async packet=>{
 };
 async function deliver(path,packet,signal){
  if(!/^(?:time|issue|withdraw|[A-Za-z0-9_-]{43})$/.test(path))throw Error('format');
- const controller=new AbortController(),time=setTimeout(()=>controller.abort(),36000);
+ const controller=new AbortController(),time=setTimeout(()=>controller.abort(),80000);
  const cancel=()=>controller.abort();
  signal?.addEventListener('abort',cancel,{once:true});
  try{
@@ -40,7 +40,7 @@ async function deliver(path,packet,signal){
  }finally{clearTimeout(time);signal?.removeEventListener('abort',cancel)}
 }
 function checkWave(v){
- if(!v||v.length<24000||v.length>3100000||v.length%2)throw Error('recording');
+ if(!v||v.length<24000||v.length>11800000||v.length%2)throw Error('recording');
  const data=new DataView(v.buffer,v.byteOffset,v.byteLength);
  if(data.getUint32(0)!==0x52494646||data.getUint32(8)!==0x57415645||
     data.getUint16(20,true)!==1||data.getUint16(22,true)!==1||
@@ -89,7 +89,7 @@ export async function receipt(sender=false){
  if(!signature||!params.has('from'))throw Error('binding');
  rewrite9(i,diff);
  if(makeLink(team,i,signature,person)!==data.link)throw Error('binding');
- return {params,team,i,j,person,signature,kind:data.kind,record,seconds,greeting:data.greeting,
+ return {params,team,i,j,person,signature,kind:data.kind,personal:data.narration===31,record,seconds,greeting:data.greeting,
          link:basePath.href+'?gift=1#n='+token}
 }
 export function failure(el,e){
@@ -111,9 +111,15 @@ export function attach(letter,callbacks){
  by('share').hidden=true;by('share').onclick=null;by('more').hidden=true;by('more').onclick=null;
  const topButton=document.createElement('button');topButton.id='playGreeting';topButton.type='button';
  topButton.innerHTML=icon+'<span>목소리 듣기</span>';topButton.setAttribute('aria-label','편지 열고 목소리 듣기');
+ if(letter.personal){topButton.querySelector('span').textContent='편지 듣기';topButton.setAttribute('aria-label','편지를 열고 전체 낭독 듣기')}
  album.replaceWith(topButton);
  const el=document.createElement('div');el.id='spoken';el.innerHTML='<button type="button" id="toggleGreeting"><span class="roundPlay" aria-hidden="true"></span><span class="spokenLabel"></span><span class="voiceWave" aria-hidden="true"></span><span class="spokenTime"></span></button><div class="endActions"></div>';
  bar.before(el);el.querySelector('.endActions').append(bar);
+ if(letter.personal){
+  const note=document.createElement('small');note.className='synthesisNote';
+  note.textContent='이창범 목사의 목소리로 만든 합성 낭독입니다.';
+  el.querySelector('.endActions').before(note)
+ }
  const paper=by('card'),view=document.createElement('div'),resize=document.createElement('button');
  view.id='noteSheet';paper.before(view);view.append(paper);
  resize.id='zoomNote';resize.type='button';resize.setAttribute('aria-controls','noteSheet');bar.insertBefore(resize,by('save'));

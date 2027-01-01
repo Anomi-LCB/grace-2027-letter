@@ -32,3 +32,5 @@
 @container(max-width:340px){#spoken .endbar button{font-size:13px}}
 @container(max-width:365px){#playGreeting{padding-inline:8px;font-size:13px}#toggleGreeting{font-size:16px;gap:8px;padding-right:14px}.withNote:not(.readingNote) #date{font-size:15px;left:58%}}
 @container(max-height:660px){#stage.withNote #finish{padding-top:55px;padding-bottom:8px}#spoken .endbar button{min-height:34px;height:34px}#toggleGreeting{min-height:48px;padding-block:5px}.withNote.readingNote header{top:1.2%}}
+
+#spoken .synthesisNote{font:450 12px/1.35 system-ui,sans-serif;color:#fffae3df;text-align:center;letter-spacing:-.02em;margin:-2px auto 0;white-space:normal;word-break:keep-all}

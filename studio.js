@@ -366,7 +366,7 @@ function fields9(reset){
 }
 $('editText').onclick=()=>{fields9(false);part9('letterEdit');editor.showModal()};
 $('original9').onclick=()=>{fields9(true);$('error9').textContent='원문을 불러왔습니다. 적용 전에는 닫아서 취소할 수 있어요.'};
-$('apply9').onclick=()=>{
+function commit9(forReader=false){
  let failed=false;
  function read(id,area,lines=1){
   let el=$(id),v=el.value.trim();
@@ -382,8 +382,32 @@ $('apply9').onclick=()=>{
  if(data[0]===note9(selected,address(groups[gi],$('recipient').value)))data[0]=null;
  rewrite9(selected,data);
  if(invite!==greeting9())invites.set(selected,invite);else invites.delete(selected);
- editor.close();update();browse(selected)
-};
+ editor.close();update();
+ if(forReader){openReader31();return}
+ browse(selected)
+}
+$('apply9').onclick=()=>commit9();
+// This page can pass unsigned text to the private editor. It never receives
+// recordings, creator credentials, or a way to request speech on its own.
+const reader31=new URLSearchParams(location.search).get('reader')==='1';
+function openReader31(){
+ if(!reader31||creationWindow.closed())return;
+ const draft=(invites.has(selected)?invites.get(selected)+'\n\n':'')+url;
+ if(draft.length>9000){toast('내용이 깁니다. 카톡 문구를 조금 줄여 주세요.');return}
+ location.assign('https://winter-letters-studio.anomi-7.chatgpt.site/?v=31#draft='+encodeURIComponent(draft))
+}
+if(reader31){
+ function addLink(after,id,label,go){
+  const btn=document.createElement('button');btn.className='private31';btn.type='button';btn.id=id;
+  btn.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg><span></span>';
+  btn.lastElementChild.textContent=label;btn.onclick=go;after.after(btn);return btn
+ }
+ addLink($('editText'),'reader31','내 목소리로 편지 전체 읽기',openReader31);
+ const edit=addLink($('closing9').closest('label'),'readEditor31','수정한 편지에 전체 낭독 추가',()=>commit9(true));
+ const note=document.createElement('p');note.className='privateNote31';
+ note.textContent='전용 녹음실에서 본인 계정과 개인 코드로 열어 주세요. 서명은 이창범 목사 올림으로 고정됩니다. 일반 공유에는 목소리가 들어가지 않습니다.';
+ edit.after(note)
+}
 initial();
 // Restore a copied invitation locally. Never navigate to or fetch pasted URLs.
 const recovery=$('recover'),field=$('recoverValue'),status=$('recoverStatus'),apply=$('recoverApply');

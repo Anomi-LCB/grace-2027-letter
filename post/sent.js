@@ -90,7 +90,7 @@
   }
  }catch{}
 })();
-import {receipt,failure} from '../parcel.js?v=30';
+import {receipt,failure} from '../parcel.js?v=31';
 const get=id=>document.getElementById(id);
 window.addEventListener('hashchange',()=>location.reload());
 async function present(){

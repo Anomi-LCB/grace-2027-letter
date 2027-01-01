@@ -287,3 +287,8 @@ body:has(#shareChoices[open]){overflow:hidden}
  .blessing span{margin:18px auto}.blessing{font-size:25px}
 }
 @media(max-width:440px){#closingNote{font-size:13px;padding-inline:8px}}
+
+button.private31{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid #b9aa83;background:#f3eee1;color:#463e25;border-radius:11px;font:650 15px/1.45 system-ui;letter-spacing:-.03em;padding:12px 7px;min-height:47px;margin-top:11px}
+button.private31 svg{stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+button.private31:hover{background:#eee6d4}
+#letterEdit .privateNote31{font-size:13px;color:#665438;line-height:1.6;margin:7px 1px;word-break:keep-all}

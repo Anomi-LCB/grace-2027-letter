@@ -99,7 +99,7 @@ const cardShare=(()=>{
    try{
     const api=window.Kakao;
     if(!api.isInitialized())api.init(javascriptKey);
-    if(!api.isInitialized()||typeof api.Share?.sendDefault!=='function')throw Error('Sharing unavailable');
+    if(!api.isInitialized()||typeof api.Share?.sendCustom!=='function')throw Error('Sharing unavailable');
     sdkStatus='ready';updateButtons()
    }catch{fail()}
   };
@@ -134,20 +134,26 @@ const cardShare=(()=>{
   }
   loadTalk();updateButtons()
  }
+ // The stock feed expands a target URL up to 15 times in the mobile SDK.
+ // In template 140643, the image, text and button inherit one common link.
+ // Keep its path relative to the registered Pages project, on both platforms.
  function sendToTalk(data){
   const {url,recipient,signature,cover,greeting,title}=data;
   const image=new URL(cover,BASE).href;
   if(!url.startsWith(BASE)||!image.startsWith(BASE+'og/'))throw Error('Invalid letter');
-  const link={webUrl:url,mobileWebUrl:url};
   const line=greeting.startsWith(recipient+'\n')?greeting.slice(recipient.length+1):greeting;
-  const feed={
-   objectType:'feed',
-   content:{title:recipient+(signature?' · '+signature:''),description:line.trim()||title,
-    imageUrl:image,imageWidth:1200,imageHeight:630,link},
-   buttons:[{title:'연하장 열기',link:{...link}}]
-  };
-  // A direct call in the tap handler preserves the gesture needed by apps and popups.
-  return window.Kakao.Share.sendDefault(feed)
+  const args={path:url.slice(BASE.length),cover:image,title:recipient+(signature?' · '+signature:''),note:line.trim()||title};
+  // The mobile SDK navigates away on an oversize response. Keep a margin
+  // for its metadata, and leave the entire draft available on this page.
+  const estimate=4*url.length+2*JSON.stringify([args.title,args.note]).length+2200;
+  if(estimate>9650||encodeURIComponent(JSON.stringify(args)).length>7140){
+   alternatives(data);
+   const hint=document.querySelector('#shareChoices .shareHelp');
+   if(hint)hint.textContent='글이 길어 카카오톡 공유 한도를 넘을 수 있어요. 아래에서 문구와 링크를 복사해 대화창에 붙여 넣으면 수정한 편지를 그대로 보낼 수 있어요.';
+   return
+  }
+  // Keep this synchronous so the user's tap can still open the app or a popup.
+  return window.Kakao.Share.sendCustom({templateId:140643,templateArgs:args})
  }
  function talkProblem(data){
   if(document.querySelector('#shareChoices[open]'))return;

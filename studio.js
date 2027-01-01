@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const $=x=>document.getElementById(x),q=new URLSearchParams(location.search);
+const $=x=>document.getElementById(x),q=currentLetterParams();
 let idx=Number(q.get('card')),gi=groups.findIndex(a=>a.key===q.get('group'));if(gi<0)gi=0;
 let selected=Number.isInteger(idx)&&idx>=1&&idx<=25?idx:11;
 const studioOrder=[11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,1,2,3,4,5,6,7,8,9,10];
@@ -233,4 +233,54 @@ $('apply9').onclick=()=>{
  editor.close();update();browse(selected)
 };
 initial();
+// Restore a copied invitation locally. Never navigate to or fetch pasted URLs.
+const recovery=$('recover'),field=$('recoverValue'),status=$('recoverStatus'),apply=$('recoverApply');
+function readInvitation(){
+ const raw=field.value.replace(/\r/g,'').trim();
+ const hits=Array.from(raw.matchAll(/https:\/\/(?:anomi-lcb\.github\.io\/grace-2027-letter\/|grace-2027-letter\.anomi-7\.chatgpt\.site\/)[^\s]*/gi));
+ const match=hits.at(-1);
+ if(!match)throw Error('missing');
+ const u=new URL(match[0]),site=u.origin==='https://grace-2027-letter.anomi-7.chatgpt.site'?u.origin+'/':BASE;
+ if(!u.href.startsWith(site)||(u.hash&&!/^#[ez]=/.test(u.hash)))throw Error('unknown');
+ const path=u.pathname.slice(new URL(site).pathname.length).replace(/index\.html$/,'');
+ for(let j=0;j<groups.length;j++)for(let k=1;k<books.length;k++){
+  if(routeCard(groups[j],k)!==path)continue;
+  const {diff,params}=parseLetterLink(u,k);
+  const greeting=raw.slice(0,match.index).trim();
+  if(greeting.length>450||greeting.split('\n').length>22||hits.length>1)throw Error('ambiguous');
+  return {k,j,diff,params,greeting}
+ }
+ throw Error('unknown design')
+}
+function inspectInvitation(){
+ apply.disabled=true;status.classList.remove('bad');
+ if(!field.value.trim()){status.textContent='붙여 넣은 내용은 이 기기에서만 읽어요.';return}
+ try{
+  const {j,k,params,diff}=readInvitation();
+  const label=recipientLine(params.get('to'),groups[j]);
+  const edited=diff.length?'수정본':'기본 문구';
+  status.textContent=books[k].title+' · '+label+' · '+edited+(changes.has(k)||invites.has(k)?'\n불러오면 이 편지지에 작성 중인 문구가 바뀝니다.':'');
+  apply.disabled=false
+ }catch{status.classList.add('bad');status.textContent='온전한 연하장 링크 한 개를 붙여 넣어 주세요.'}
+}
+function startRecovery(){
+ field.value='';inspectInvitation();recovery.showModal();field.focus({preventScroll:true})
+}
+$('openRecover').onclick=startRecovery;field.oninput=inspectInvitation;
+recovery.addEventListener('close',()=>{field.value='';status.textContent=''});
+apply.onclick=()=>{
+ let restored;try{restored=readInvitation()}catch{inspectInvitation();return}
+ const {k,j,diff,params,greeting}=restored;
+ gi=j;selected=k;theme='전체';filmShelf=false;
+ for(const name of ['from','to','tlen']){if(params.has(name))q.set(name,params.get(name));else q.delete(name)}
+ rewrite9(k,diff);invites.delete(k);expand(false);initial();
+ if(greeting&&greeting!==greeting9())invites.set(k,greeting);
+ update();recovery.close();$('contents').open=false;
+ const chosen=$('shelf').querySelector('[aria-pressed=true]');
+ chosen?.scrollIntoView({block:'nearest',inline:'center'});
+ $('composer').scrollIntoView({block:'start'});$('composer').scrollTop=0;
+ if(location.protocol.startsWith('http'))history.replaceState({},'',studioLink(url,groups[j],selected));
+ toast('편지를 불러왔어요. 내용을 확인하고 카카오톡으로 공유하세요.')
+};
+if(q.get('recover')==='1')startRecovery();
 })();

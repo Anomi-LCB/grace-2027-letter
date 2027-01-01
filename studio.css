@@ -239,3 +239,23 @@ body:has(#shareChoices[open]){overflow:hidden}
 #buttons.hasTalk .options a{flex:1.4}
 #buttons.hasTalk .options #copyLink{flex:1;min-width:0}
 @media(max-width:369px){#buttons.hasTalk .options svg{display:none}#buttons.hasTalk .options button,#buttons.hasTalk .options a{font-size:12px}}
+
+/* Reopen a letter from a copied invitation, including pre-compression links. */
+#composer .righthead .draftTools{display:flex;align-items:center;gap:12px}
+#openRecover,#reset{min-height:38px;padding:5px 0;font-size:13px;white-space:nowrap}
+#openRecover{font-weight:700;color:#225344}
+#openRecover:before{content:"";display:inline-block;margin-right:.48em;vertical-align:0;width:10px;height:8px;border:1.3px solid currentColor;border-radius:2px;background:linear-gradient(35deg,transparent 48%,currentColor 49% 56%,transparent 57%) left top/51% 70% no-repeat,linear-gradient(-35deg,transparent 48%,currentColor 49% 56%,transparent 57%) right top/51% 70% no-repeat}
+#reset:before{content:"";display:inline-block;vertical-align:-1px;margin-right:12px;height:11px;border-left:1px solid #d3d5ca}
+#recover{padding:24px;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+.recoverTop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#recover .exit{position:static;display:grid;place-items:center;flex-shrink:0;width:38px;height:38px;margin-right:-7px}
+#recover .exit svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.6;fill:none}
+#recover h2{font-size:21px}
+#recover p{line-height:1.72;word-break:keep-all;font-size:14px;color:#565d55;margin:13px 0 20px}
+#recover label{display:block;font-size:14px;font-weight:700}
+#recoverValue{display:block;box-sizing:border-box;width:100%;height:108px;padding:12px;margin-top:8px;font:400 16px/1.5 system-ui;border:1px solid #d2d6c9;border-radius:10px;resize:vertical;background:white;color:#163d32;overflow-wrap:anywhere}
+#recover #recoverStatus{margin:12px 0 16px;color:#225344;min-height:24px;font-size:13px}
+#recover #recoverStatus.bad{color:#983a26}
+#recoverApply{width:100%;min-height:52px;border-radius:11px}
+#recoverApply:disabled{opacity:.48;cursor:default}
+@media(max-width:370px){#composer .righthead .draftTools{gap:8px}#reset:before{margin-right:8px}#openRecover,#reset{font-size:12px}#recover{padding:18px}#recover h2{font-size:19px}}

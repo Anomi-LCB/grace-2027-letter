@@ -233,20 +233,113 @@ function rewrite9(k,delta){
  b.verse=src.verse.map((v,j)=>[field(3+j*2,v[0],38,2),field(4+j*2,v[1],24)]);
  if(d.length)changes.set(k,d);else changes.delete(k)
 }
-function messageTail(k){
+// Version 1 letter fragments. Keep this alphabet fixed: older links depend on it.
+// Most Korean syllables used in the greetings need one byte, the rest two.
+// Link fragments stay client-side on Pages. They are compact, not encrypted.
+const letterPacket=(()=>{
+ const alphabet='다이을니요에가해한기지를습도하어은보는새아고마리주나시로세의께서길오그사님들음편날으불려늘올함합있돌자첫저안게꽃라물만내더었성두제았집히던작여신바무걸위겨우담건소빛분먼입따장전까수식온복워끝러부잎달말며령살선간문피혜모열침든겠과막래좋놓인생싶손당때창했실찾면루득켜네밤엔배너천둘꼭감쉬닿쁨평눈람먹웃떠디참셨울립구난별귀'+
+  ' []",.\\:!?0123456789abcdefghijklmnopqrstuvwxyz\'~…“”';
+ const codes=new Map(Array.from(alphabet,(s,i)=>[s.charCodeAt(0),i]));
+ const maxBytes=6144;
+ function encode(s){
+  const out=[];
+  for(let i=0;i<s.length;i++){
+   const n=s.charCodeAt(i),c=codes.get(n);
+   if(c!==undefined)out.push(c);
+   else if(n>=0xac00&&n<=0xd7a3)out.push(211+((n-0xac00)>>8),n&255);
+   else out.push(255,n>>8,n&255)
+  }
+  return Uint8Array.from(out)
+ }
+ function decode(bytes){
+  let s='';
+  for(let i=0;i<bytes.length;){
+   const c=bytes[i++];
+   if(c<alphabet.length)s+=alphabet[c];
+   else if(c===255&&i+1<bytes.length)s+=String.fromCharCode((bytes[i++]<<8)|bytes[i++]);
+   else if(c>=211&&c<=254&&i<bytes.length)s+=String.fromCharCode(0xac00+((c-211)<<8)+bytes[i++]);
+   else throw Error('Incomplete character')
+  }
+  return s
+ }
+ // Check for broken or truncated pasted links before applying any edit.
+ function check(bytes){
+  let a=1,b=0;
+  for(let i=0;i<bytes.length;i++){a=(a+bytes[i])%255;b=(b+a)%255}
+  return (a<<8)|b
+ }
+ function pack(data){
+  const json=JSON.stringify(data),src=encode(json);
+  let bytes=src,mode=0;
+  if(typeof letterDeflate!=='undefined'){
+   const compact=letterDeflate.pack(src,{level:8,mem:5});
+   if(compact.length<bytes.length){bytes=compact;mode=1}
+   if(src.length>json.length*1.65){
+    const word=new Uint8Array(json.length*2);
+    for(let i=0;i<json.length;i++){const n=json.charCodeAt(i);word[2*i]=n&255;word[2*i+1]=n>>8}
+    if(word.length<bytes.length){bytes=word;mode=2}
+    const compressed=letterDeflate.pack(word,{level:8,mem:5});
+    if(compressed.length<bytes.length){bytes=compressed;mode=3}
+   }
+  }
+  const sum=check(bytes);
+  return '#z='+btoa(String.fromCharCode(mode,sum>>8,sum&255,...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+ }
+ function unpack(hash){
+  const m=/^#([ez])=([A-Za-z0-9_-]{2,5600})(?:[?&].*)?$/.exec(hash);
+  if(!m)throw Error('Bad letter fragment');
+  const bin=atob(m[2].replace(/-/g,'+').replace(/_/g,'/'));
+  const raw=Uint8Array.from(bin,ch=>ch.charCodeAt(0));
+  if(m[1]==='e')return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
+  const mode=raw[0],bytes=raw.subarray(3);
+  if(mode>3||!bytes.length||check(bytes)!==((raw[1]<<8)|raw[2]))throw Error('Damaged link');
+  const data=mode&1?letterDeflate.unpack(bytes,{out:new Uint8Array(maxBytes+1)}):bytes;
+  if(data.length>maxBytes||((mode&2)&&data.length%2))throw Error('Invalid letter size');
+  let s='';
+  if(mode&2){for(let i=0;i<data.length;i+=2)s+=String.fromCharCode(data[i]+(data[i+1]<<8))}
+  else s=decode(data);
+  return JSON.parse(s)
+ }
+ return {pack,unpack}
+})();
+function messageTail(k,params){
  if(!changes.has(k))return '';
- let bin=new TextEncoder().encode(JSON.stringify([k,...changes.get(k)]));
- return '#e='+btoa(String.fromCharCode(...bin)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+ return letterPacket.pack([k,params.get('to'),params.get('from'),params.get('tlen'),...changes.get(k)])
 }
 function letterWords(k,recipient,sign){
  const b=books[k];return [recipient.name,b.intro||note9(k,recipient),b.letter,b.closing||closing9,sign].join('\n')
 }
-if(typeof location!=='undefined'&&location.hash.startsWith('#e=')&&location.hash.length<4900){
+// Unpack new and pre-2027 #e= links without changing the open document.
+function parseLetterLink(url,idx){
+ const params=new URLSearchParams(url.search),hash=url.hash;
+ if(!hash||!/^#[ez]=/.test(hash))return {params,diff:[]};
+ const received=letterPacket.unpack(hash);
+ if(!Array.isArray(received)||received[0]!==idx||!books[idx])throw Error('Wrong letter');
+ const v1=hash.startsWith('#z='),diff=received.slice(v1?4:1);
+ if(v1)for(const [i,key] of ['to','from','tlen'].entries()){
+  const value=received[i+1];
+  if(value==null)params.delete(key);
+  else if(typeof value==='string')params.set(key,value);
+  else throw Error('Invalid name')
+ }
+ if(!diff.length||diff.length>3+books[idx].verse.length*2||diff.some(v=>v!=null&&typeof v!=='string'))throw Error('Invalid fields');
+ return {params,diff}
+}
+function currentLetterParams(){
+ const params=new URLSearchParams(location.search);
+ if(!/^#[ez]=/.test(location.hash))return params;
  try{
-  let raw=atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/'));
-  const [idx,...diff]=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,j=>j.charCodeAt(0))));
-  if(Number(document.body.dataset.n||new URLSearchParams(location.search).get('card'))===idx)rewrite9(idx,diff)
- }catch{}
+  const idx=Number(document.body.dataset.n||params.get('card'));
+  const parsed=parseLetterLink(location,idx);
+  rewrite9(idx,parsed.diff);return parsed.params
+ }catch{
+  const warning=document.createElement('div');
+  warning.setAttribute('role','alert');
+  warning.style.cssText='position:fixed;z-index:9999;inset:0 0 auto 0;padding:18px 20px;background:#fff7df;color:#463d31;text-align:center;font:15px/1.55 system-ui;word-break:keep-all';
+  warning.textContent='수정한 편지를 불러오지 못했어요. 링크 전체를 다시 열어 주세요. 아래에는 기본 편지가 표시됩니다.';
+  document.body.append(warning);
+  return params
+ }
 }
 
 function tidyName(v,limit=24){return Array.from((v||'').replace(/[\u0000-\u001F\u007F\u202a-\u202e\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim()).slice(0,limit).join('')}
@@ -265,7 +358,14 @@ function makeLink(group,num,sign,who,length=null){
  let q=new URLSearchParams();
  if(tidyName(who,18))q.set('to',tidyName(who,18));if(sign!==defaultSignature)q.set('from',tidyName(sign,32));
  if(sign&&length!=null&&/^(?:[0-9]|10)$/.test(String(length)))q.set('tlen',String(length));
- return BASE+routeCard(group,num)+(q.toString()?'?'+q.toString().replaceAll('+','%20'):'')+messageTail(num)
+ const base=BASE+routeCard(group,num);
+ if(changes.has(num))return base+'?v=21'+messageTail(num,q);
+ return base+(q.toString()?'?'+q.toString().replaceAll('+','%20'):'')
+}
+function studioLink(url,group,num){
+ const link=new URL(url),studio=new URL('send/',BASE);
+ studio.search=link.search;studio.searchParams.set('v','21');studio.searchParams.set('card',num);studio.searchParams.set('group',group.key);
+ studio.hash=link.hash;return studio.pathname+studio.search+studio.hash
 }
 function messageFor(group,num,who,signature,url){
  const person=tidyName(who,18);

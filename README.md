@@ -24,3 +24,11 @@ QR 코드는 기기에서 생성합니다. 생성에 사용하는 [qrcode-genera
 카카오디벨로퍼스에서 이 서비스의 ‘JavaScript SDK 도메인’과 ‘제품 링크 관리 → 웹 도메인’에 https://anomi-lcb.github.io을 등록합니다. sharing.js의 javascriptKey에는 해당 앱의 공개 JavaScript 키만 사용합니다. 어드민 키, REST API 키, 클라이언트 시크릿은 포함하지 않습니다. 키가 없거나 배포 주소 밖에서 열면 기기 공유와 복사 기능을 사용합니다.
 
 [카카오톡 공유 공식 문서](https://developers.kakao.com/docs/ko/kakaotalk-share/js-link) · [도메인 설정](https://developers.kakao.com/docs/ko/kakaotalk-share/faq)
+
+## 수정한 연하장 보내기
+
+기존 작성 화면에서 ‘문구와 링크 복사’를 누른 뒤 [기존 편지 불러오기](https://anomi-lcb.github.io/grace-2027-letter/send/?v=21&recover=1)에 붙여 넣으세요. 링크만 붙여 넣으면 따로 쓴 카톡 인사말은 제외됩니다. 수정한 본문과 장면, 이름과 서명은 유지됩니다.
+
+직접 공유는 카카오톡 공통 링크 템플릿 140643을 사용합니다. 모바일과 PC 모두 /grace-2027-letter/ 뒤에 path 인자를 붙이며 표지, 제목, 인사말은 cover, title, note로 전달합니다. 템플릿을 변경할 때 두 기기의 이미지, 제목과 버튼이 모두 공통 링크를 쓰는지 확인하세요.
+
+편집한 내용은 기기에서 압축해 주소의 #z= 부분에 담습니다. 기존 #e= 링크도 지원합니다. 압축은 암호화를 제공하지 않습니다. 글이 매우 길면 문구와 전체 링크를 복사해서 보낼 수 있습니다. [fflate 0.8.4](codec.js)의 MIT 라이선스는 파일에 포함되어 있습니다.

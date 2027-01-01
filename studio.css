@@ -259,3 +259,31 @@ body:has(#shareChoices[open]){overflow:hidden}
 #recoverApply{width:100%;min-height:52px;border-radius:11px}
 #recoverApply:disabled{opacity:.48;cursor:default}
 @media(max-width:370px){#composer .righthead .draftTools{gap:8px}#reset:before{margin-right:8px}#openRecover,#reset{font-size:12px}#recover{padding:18px}#recover h2{font-size:19px}}
+
+/* The year-end notice is independent of the editor and does not load a movie. */
+#studioStatus,.farewell{display:grid;min-height:100vh;min-height:100svh;justify-items:center;align-content:center;text-align:center}
+#studioStatus{padding:18px;gap:14px;color:#51675f}
+#studioStatus span{font-size:20px;color:var(--ink);font-weight:650}
+#studioStatus b{font:600 21px Numeral,serif;color:var(--brass);margin-left:4px;letter-spacing:.08em}
+#studioStatus a{text-decoration:underline;text-underline-offset:4px}
+#closingNote{color:#694923;display:flex;justify-content:center;align-items:center;font-size:14px;line-height:1.55;letter-spacing:-.03em;padding:9px 14px;background:#f5ecd7;border-bottom:1px solid #ddcfb6;text-align:center}
+#closingNote time{font-weight:700}
+.farewell{background:radial-gradient(ellipse at top,#fffef9 0%,#f7f1e5 75%);color:#173f36;padding:clamp(13px,4.5vh,54px) 13px;padding-top:max(env(safe-area-inset-top),clamp(13px,4.5vh,54px));padding-bottom:max(env(safe-area-inset-bottom),clamp(13px,4.5vh,54px))}
+.farewellPaper{position:relative;isolation:isolate;width:min(100%,470px);background:linear-gradient(#fffcf6,#fffdf9);border:1px solid #d9c6a3;border-radius:26px;box-shadow:inset 0 0 0 6px #fffdf8,inset 0 0 0 7px #eadfc9,0 18px 60px #74543112;padding:clamp(26px,4.9vh,50px) 16px}
+.farewellBrand{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:650;letter-spacing:.1em}
+.farewellBrand span{color:#b78443;font-size:11px}
+.farewellBrand b{font:600 19px/1 Numeral,Georgia,serif;letter-spacing:.1em;color:#805a2d}
+.peace{width:min(80%,248px,34vh);aspect-ratio:1.23;margin:clamp(22px,3.4vh,36px) auto;border-radius:50% 50% 5px 5px/62% 62% 5px 5px;padding:4px;border:1px solid #c59958;overflow:hidden;box-shadow:0 4px 14px #9e783417}
+.peace img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 53%;border-radius:inherit;background:#f0dbc3}
+.farewell h1{color:#1a4138;font:650 clamp(24px,6.65vw,32px)/1.47 "Batang","AppleMyungjo",serif;word-break:keep-all;letter-spacing:-.055em;outline:none}
+.farewellCopy p{color:#49594f;font-size:clamp(15px,4.05vw,17px);line-height:1.8;margin-top:15px;letter-spacing:-.025em}
+.blessing{font:400 clamp(25px,6.9vw,32px)/1.08 Ink,"Batang",serif;color:#825521;letter-spacing:-.025em}
+.blessing span{display:block;position:relative;width:80px;margin:clamp(21px,3.8vh,36px) auto clamp(18px,3vh,29px);height:1px;background:linear-gradient(90deg,transparent,#c19755,transparent)}
+.blessing span:after{content:"";position:absolute;width:6px;height:6px;background:#ba8743;top:50%;left:50%;box-shadow:0 0 0 4px #fffdf8;transform:translate(-50%,-50%) rotate(45deg)}
+@media(max-height:680px){
+ .farewell{padding-block:12px}.farewellPaper{padding-block:24px}
+ .peace{width:min(61%,26vh);margin-block:16px}
+ .farewell h1{font-size:24px}.farewellCopy p{line-height:1.63;margin-top:12px}
+ .blessing span{margin:18px auto}.blessing{font-size:25px}
+}
+@media(max-width:440px){#closingNote{font-size:13px;padding-inline:8px}}

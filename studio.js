@@ -1,5 +1,50 @@
-(()=>{
+(async()=>{
 'use strict';
+// Keep the creation form inert until the opening period has been checked.
+// Recipient links have their own entry points and do not pass through this code.
+async function mountStudio(){
+ const source=document.getElementById('studioMarkup'),root=document.getElementById('studioRoot');
+ if(!source||!root){
+  // A cached older document can request this newer script.
+  const u=new URL(location.href);
+  if(u.searchParams.get('v')!=='24'){u.searchParams.set('v','24');location.replace(u.href)}
+  return false
+ }
+ const status=document.getElementById('studioStatus');
+ function closeStudio(){
+  if(document.getElementById('endTitle'))return;
+  document.title='연하장 만들기 마감 · 은혜의 편지 2027';
+  for(const d of document.querySelectorAll('dialog[open]'))d.close();
+  for(const f of root.querySelectorAll('iframe'))f.remove();
+  root.inert=true;root.hidden=true;status.hidden=true;
+  source.remove();
+  document.body.prepend(document.getElementById('farewell').content);
+  document.getElementById('endTitle').focus({preventScroll:true});
+  window.scrollTo(0,0)
+ }
+ if(!await creationWindow.start()){closeStudio();return false}
+ window.addEventListener('creationended',closeStudio,{once:true});
+ root.append(source.content);
+ try{
+  // Classic scripts rely on globals from earlier scripts. Fetch in parallel
+  // and keep execution in order. No editor dependencies load after closing.
+  await Promise.all(['codec.js?v=21','letters.js?v=23','silk.js','paint.js?v=17','sharing.js?v=24'].map(file=>new Promise((ok,fail)=>{
+   const tag=document.createElement('script');tag.async=false;tag.src=file;
+   tag.onload=ok;tag.onerror=fail;document.head.append(tag)
+  })))
+ }catch{
+  if(!creationWindow.closed()){
+   document.getElementById('statusLine').textContent='연하장 만들기를 불러오지 못했어요.';
+   const reload=document.createElement('a');reload.href=location.href;reload.textContent='다시 열기';status.append(reload)
+  }
+  return false
+ }
+ if(creationWindow.closed())return false;
+ root.hidden=false;status.hidden=true;
+ return true
+}
+if(!await mountStudio())return;
+
 const $=x=>document.getElementById(x),q=currentLetterParams();
 let idx=Number(q.get('card')),gi=groups.findIndex(a=>a.key===q.get('group'));if(gi<0)gi=0;
 let selected=Number.isInteger(idx)&&idx>=1&&idx<=25?idx:11;
@@ -77,6 +122,7 @@ $('copyInvite').onclick=async()=>{if(await copy(message))toast('문구와 링크
 $('copyLink').onclick=async()=>{if(await copy(url))toast('이 연하장의 링크를 복사했습니다.')};
 cardShare.bindTalk($('device'));
 $('device').onclick=()=>cardShare.open({
+ creating:true,
  cover:shareCover(groups[gi],selected),greeting:invites.get(selected)||greeting9(),
  title:books[selected].title,text:(invites.get(selected)||greeting9())+(sig?'\n\n'+sig:''),url,invite:message,
  image:'tile'+selected+'.jpg?v=14',recipient:$('dear').textContent,signature:sig
@@ -129,7 +175,7 @@ async function showPreview(){
  dlg.dataset.view=mode;
  if(mode==='motion'){
   const frame=document.createElement('iframe');frame.title=book.title+' 연하장 체험';frame.allow='autoplay';
-  const url=new URL(makeLink(grp,k,from,who.fullName,writer.read().length));url.searchParams.set('v','23');frame.src=url.pathname+url.search+url.hash;
+  const url=new URL(makeLink(grp,k,from,who.fullName,writer.read().length));url.searchParams.set('v','24');frame.src=url.pathname+url.search+url.hash;
   frame.onload=()=>{
    if(!fresh(id))return;
    try{

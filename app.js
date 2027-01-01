@@ -468,6 +468,7 @@ function sharing(full=false){
  $('recipient').oninput=update;$('link').onclick=e=>e.target.select();$('copyLink').onclick=()=>copyText(link);
  cardShare.bindTalk($('device'));
  $('device').onclick=()=>cardShare.open({
+  creating:true,
   cover:shareCover(who,num),greeting:messageFor(who,num,r,'','').trim(),
   title:books[num].title,text:recipientLine(r,who)+' 새해 복 많이 받으세요.'+(from?'\n'+from:''),url:link,
   invite:messageFor(who,num,r,from,link),image:$('cover').src,recipient:recipientLine(r,who),signature:from
@@ -479,7 +480,40 @@ function sharing(full=false){
 }
 
 
-$('share').onclick=()=>sharing(false);
+// After closing, only forward the unchanged card. Never gate the viewer itself.
+function forwardCard(){
+ const link=location.href;
+ const html='<div id="thumb"><img alt="" id="cover"><span id="summary"></span></div>'+
+ '<p class="info">연하장 만들기가 마감되었습니다. 이 편지의 이름과 내용을 그대로 전달할 수 있어요.</p>'+
+ '<textarea id="link" readonly rows="2" aria-label="공유 링크"></textarea>'+
+ '<button class="primary" id="copyInvite">카톡 문구와 링크 함께 복사</button>'+
+ '<button type="button" class="second" id="device">공유하기</button>'+
+ '<button class="second" id="copyLink">링크만 복사</button>';
+ panel('이 연하장 공유하기',html,'forward');
+ $('cover').src=asset('tile'+n+'.jpg');$('summary').textContent=g.name+'\n'+books[n].title+(sign?'\n'+sign:'');
+ $('link').value=link;$('link').onclick=e=>e.target.select();
+ const invite=messageFor(g,n,recipient,sign,link);
+ $('copyInvite').onclick=()=>copyText(invite);
+ $('copyLink').onclick=()=>copyText(link);
+ cardShare.bindTalk($('device'));
+ $('device').onclick=()=>cardShare.open({
+  cover:shareCover(g,n),greeting:messageFor(g,n,recipient,'','').trim(),
+  title:books[n].title,text:g.name+' 새해 복 많이 받으세요.'+(sign?'\n'+sign:''),url:link,
+  invite,image:$('cover').src,recipient:g.name,signature:sign
+ })
+}
+window.addEventListener('creationended',()=>{
+ if(dialog.open&&panelMode==='share'){
+  $('shareChoices')?.close();forwardCard()
+ }
+});
+$('share').onclick=async()=>{
+ if(location.protocol==='file:'){sharing(false);return}
+ if(typeof creationWindow==='undefined'){forwardCard();return}
+ if(dialog.open)return;
+ const allowed=await creationWindow.start();
+ if(!dialog.open){if(allowed)sharing(false);else forwardCard()}
+};
 document.addEventListener('keydown',e=>{if(dialog.open||e.target.closest('button,input,textarea,select'))return;if((e.key==='Enter'||e.key===' ')&&!ended){e.preventDefault();if(n===8&&step===1)month(1);else act()}if(n===8&&step&&!ended&&['ArrowLeft','ArrowRight'].includes(e.key))month(e.key==='ArrowLeft'?-1:1)});
 const loading={}; function getArt(name){if(loading[name])return loading[name];let img=new Image();images[name]=img;img.src=asset(name+'.webp');return loading[name]=img.decode().catch(()=>{delete loading[name]})}
 function request11(k){return Promise.all(art11(k).map(getArt))}

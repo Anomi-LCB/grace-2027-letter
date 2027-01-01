@@ -36,7 +36,8 @@ const cardShare=(()=>{
   try{selectAll(field);return !!document.execCommand('copy')}catch{return false}
   finally{field.remove();if(prev&&prev.isConnected)prev.focus({preventScroll:true})}
  }
- function alternatives({title,url,invite,image,recipient,signature}){
+ function alternatives({title,url,invite,image,recipient,signature,creating}){
+  if(creating&&creationWindow.closed())return;
   const d=document.createElement('dialog');
   d.id='shareChoices';d.setAttribute('aria-labelledby','shareHeading');
   d.innerHTML='<div class="shareTop"><h2 id="shareHeading">연하장 공유</h2><button type="button" aria-label="공유 창 닫기" id="shareExit">×</button></div>'+
@@ -164,6 +165,7 @@ const cardShare=(()=>{
  if(kakaoEnabled&&document.getElementById('composer'))loadTalk();
 
  async function open(data){
+  if(data.creating&&creationWindow.closed())return;
   if(kakaoEnabled){
    if(sdkStatus!=='ready'){loadTalk();updateButtons();talkProblem(data);return}
    try{await sendToTalk(data)}catch(error){

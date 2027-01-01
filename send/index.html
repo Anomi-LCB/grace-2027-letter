@@ -2,9 +2,29 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f5ee"><meta name="robots" content="noindex,nofollow">
 <base href="../"><title>은혜의 편지 · 2027 새해 연하장 만들기</title>
 <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="은혜의 편지 · 새해 연하장 만들기"><meta property="og:description" content="스물다섯 편의 새해 인사 중 한 편에 마음을 담아 보내세요."><meta property="og:url" content="https://anomi-lcb.github.io/grace-2027-letter/send/"><meta property="og:image" content="https://anomi-lcb.github.io/grace-2027-letter/og/letter-0-12.jpg?v=14"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<link rel="icon" href="seal.svg"><link rel="stylesheet" href="studio.css?v=21"></head>
+<meta property="og:title" content="은혜의 편지 · 새해 연하장 만들기"><meta property="og:description" content="2027년 1월 1일 밤 12시까지 연하장을 만들 수 있습니다. 이미 주고받은 편지는 계속 열어 보실 수 있어요."><meta property="og:url" content="https://anomi-lcb.github.io/grace-2027-letter/send/"><meta property="og:image" content="https://anomi-lcb.github.io/grace-2027-letter/og/letter-0-12.jpg?v=14"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="icon" href="seal.svg"><link rel="stylesheet" href="studio.css?v=24"></head>
 <body>
+<section id="studioStatus" role="status">
+ <span>은혜의 편지 <b>2027</b></span>
+ <p id="statusLine">연하장을 준비하고 있어요.</p>
+ <noscript>연하장 만들기에는 자바스크립트가 필요합니다.</noscript>
+</section>
+<template id="farewell">
+ <article class="farewell" aria-labelledby="endTitle">
+  <div class="farewellPaper">
+   <p class="farewellBrand">은혜의 편지 <span aria-hidden="true">✦</span> <b>2027</b></p>
+   <div class="peace"><img src="tile12.jpg?v=14" width="580" height="580" alt="노을 진 바다 위로 올리브 잎을 물고 돌아오는 비둘기"></div>
+   <div class="farewellCopy">
+    <h1 id="endTitle" tabindex="-1">새해 연하장 만들기를<br>마감했습니다.</h1>
+    <p>이미 주고받은 연하장은<br>카카오톡 대화방의 편지 링크를 눌러<br>계속 보실 수 있어요.</p>
+    <div class="blessing"><span aria-hidden="true"></span>새해에도 주님의 평안이<br>늘 함께하시길 기도합니다.</div>
+   </div>
+  </div>
+ </article>
+</template>
+<div id="studioRoot" hidden></div>
+<template id="studioMarkup">
 <svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="icon-send" viewBox="0 0 24 24"><path d="M3 9 21 3l-6 18-4-8-8-4zm8 4L21 3"/></symbol>
 <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 1 0-7-7l-1.4 1.4M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 1 0 7 7l1.4-1.4"/></symbol>
@@ -17,6 +37,7 @@
 </defs></svg>
 <header><div class="bound"><div class="brand"><svg viewBox="0 0 46 50" aria-hidden="true"><path d="M4 43V23a19 19 0 0 1 38 0v20ZM8 43V23a15 15 0 0 1 30 0v20M5 28l18 10 18-10M5 43l13-8M41 43 28 35M23 13v17M17 19h12"/></svg><span>은혜의 편지</span><b>2027</b></div>
 <button id="help"><svg><use href="#icon-book"/></svg>보내는 방법</button></div></header>
+<div id="closingNote"><span><time datetime="2027-01-02T00:00:00+09:00">1월 1일 밤 12시</time>까지 연하장을 만들어 보내세요. <small>(한국 시간)</small></span></div>
 <main class="bound"><section class="catalog">
 <div class="heading"><div><span class="over">NEW YEAR COLLECTION</span><h1>마음을 담을 연하장</h1></div><button id="expand">전체 보기 <span>＋</span></button></div>
 <div class="filters" id="filters" aria-label="주제별로 고르기"></div>
@@ -82,4 +103,5 @@
 </dialog>
 
 <div id="tip" role="status" aria-live="polite"></div>
-<script src="codec.js?v=21"></script><script src="letters.js?v=23"></script><script src="sender.js?v=23"></script><script src="silk.js"></script><script src="paint.js?v=17"></script><script src="sharing.js?v=21"></script><script src="studio.js?v=23"></script></body></html>
+</template>
+<script src="sender.js?v=24"></script><script src="studio.js?v=24"></script></body></html>

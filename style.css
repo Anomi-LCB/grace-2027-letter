@@ -193,7 +193,8 @@ body:has(#stage[data-book="10"]):before{opacity:var(--sky,0)}
 
 
 
-#cinema{position:absolute;top:55.25641026%;left:50%;transform:translate(-50%,-50%);pointer-events:none;isolation:isolate;overflow:hidden;background:#100f10}
+#stage{--film-center:55.25641026%}
+#cinema{position:absolute;top:var(--film-center);height:var(--film-height);left:50%;transform:translate(-50%,-50%);pointer-events:none;isolation:isolate;overflow:hidden;background:#100f10}
 #cinema>*{display:block;width:100%;height:100%;inset:0;position:absolute;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-select:none}
 #cinema>video::-webkit-media-controls{display:none!important}
 #stage[data-roll=yes] #action{opacity:.78;cursor:default}
@@ -268,3 +269,76 @@ body:has(#shareChoices[open]){overflow:hidden}
 #buttons.hasTalk .options a{flex:1.4}
 #buttons.hasTalk .options #copyLink{flex:1;min-width:0}
 @media(max-width:369px){#buttons.hasTalk .options svg{display:none}#buttons.hasTalk .options button,#buttons.hasTalk .options a{font-size:12px}}
+
+/* A touch cue below the film. The hidden reminder keeps the action in place. */
+#tapCue{display:none;pointer-events:none;white-space:nowrap;--tap-distance:5px;z-index:1}
+#stage[data-press=yes] footer{
+ top:calc(var(--film-center) + var(--film-height)/2 + 7px);bottom:max(2.1cqh,calc(env(safe-area-inset-bottom) + 5px));
+ height:auto;gap:clamp(12px,1.95cqh,20px);isolation:isolate
+}
+#stage[data-press=yes]:not([data-roll=yes]) #tapCue{
+ display:block;position:relative;flex:none;max-width:99%;margin:0 0 -.53cqh;
+ color:#ffe5b3;font:500 clamp(15px,4.4cqw,21px)/1.4 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+ text-shadow:0 1px 8px #070f1e;visibility:hidden;opacity:0
+}
+#stage[data-press=yes]:not([data-roll=yes]) #tapCue.show{visibility:visible;opacity:1}
+#stage[data-step="0"] #tapCue span+span,#stage:not([data-step="0"]) #tapCue span:first-child{display:none}
+#stage[data-press=yes][data-step="0"] #tapCue{
+ color:#ffe2a4;font:400 clamp(26px,min(7.85cqw,4.1cqh),38px)/.94 Ink,"Noto Sans KR",sans-serif;letter-spacing:-.015em;
+ transform:translateX(-.28em) rotate(-2.5deg)
+}
+#tapCue svg{
+ display:block;position:absolute;left:calc(100% + .10em);top:39%;height:1.8em;width:1.62em;
+ color:#ffe1a0;stroke-width:1.9;overflow:visible;filter:none
+}
+#stage[data-press=yes]:not([data-roll=yes]) #action{
+ gap:12px;min-width:min(56cqw,272px);height:clamp(48px,6.8cqh,64px);min-height:0;flex:none;
+ padding:0 clamp(19px,6.4cqw,32px);background:linear-gradient(120deg,#070e17b5,#11172477);
+ border:1px solid #edce8fc9;box-shadow:inset 0 0 0 3px #261c13aa,inset 0 0 0 4px #ecd09e42,0 4px 24px #02041630;
+ font:600 clamp(17px,min(4.7cqw,2.45cqh),24px)/1.4 Serif,serif;letter-spacing:-.032em;color:#fff6e3;
+ text-shadow:none;white-space:normal;overflow-wrap:anywhere;text-wrap:balance
+}
+#stage[data-press=yes][data-step="0"]:not([data-roll=yes]) #action::after{
+ content:"";width:.49em;height:.49em;flex:none;transform:rotate(45deg);border:solid #ebc989;border-width:2px 2px 0 0;border-radius:1px
+}
+#stage[data-press=yes]:not([data-roll=yes]) #action.final{
+ background:linear-gradient(150deg,#fff7e5,#ffedc2);color:#311e13;
+ box-shadow:inset 0 0 0 3px #fff4d6,inset 0 0 0 4px #b087435e,0 6px 19px #0002
+}
+#stage[data-press=yes]:not([data-roll=yes]) #action:active{transform:scale(.986)}
+#stage[data-press=yes] #action:focus-visible{outline-color:#ffe59f;outline-offset:5px}
+#stage[data-press=yes][data-roll=yes]:not([data-skip=yes]) #action{
+ pointer-events:none;opacity:.74;border-color:transparent;box-shadow:none;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none
+}
+#stage[data-press=yes][data-roll=yes] #action{white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
+#stage[data-press=yes][data-loading=yes] footer{gap:1cqh}
+#stage[data-press=yes]:not([data-roll=yes]) #action.longCue{
+ padding-inline:3.5cqw;gap:6px;font-size:clamp(14px,min(4.35cqw,2.05cqh),20px);line-height:1.26
+}
+#stage[data-press=yes][data-step="0"] #action.longCue::after{display:none}
+#tapCue:not(.wide) g+g,#tapCue.wide g:first-child{display:none}
+#tapCue.wide svg{top:31%}
+@container(max-height:715px){
+ #tapCue{--tap-distance:3px}
+ #tapCue.wide svg{height:1.55em;top:25%}
+ #stage[data-press=yes] footer{gap:1.65cqh;bottom:max(1.45cqh,calc(env(safe-area-inset-bottom) + 2px))}
+ #stage[data-press=yes]:not([data-roll=yes]) #action{height:clamp(46px,7.45cqh,53px)}
+ #stage[data-press=yes][data-step="0"] #tapCue{font-size:clamp(23px,4cqh,29px)}
+}
+@container(max-height:580px){
+ #stage[data-press=yes]:not([data-roll=yes]) #tapCue{margin:0}
+ #stage[data-press=yes] footer{gap:1.2cqh;bottom:max(1.25cqh,env(safe-area-inset-bottom))}
+ #stage[data-press=yes]:not([data-roll=yes]) #action{height:clamp(43px,7.8cqh,48px)}
+ #stage[data-press=yes][data-step="0"] #tapCue{font-size:21px}
+}
+/* Keep the button above the home indicator in short in-app browsers. */
+#stage[data-press=yes] footer.compact{gap:5px}
+#stage[data-press=yes]:not([data-roll=yes]) .compact #tapCue{font-size:15px;margin:0;--tap-distance:3px}
+#stage[data-press=yes][data-step="0"] .compact #tapCue{font-size:21px}
+#stage[data-press=yes]:not([data-roll=yes]) .compact #action{height:44px}
+#stage[data-press=yes]:not([data-roll=yes]) .short #dots{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #stage:not([data-step="0"]) #tapCue.show{transition:opacity .52s ease-out}
+ #tapCue.show svg{animation:tapTrace 5.8s ease-in-out .62s infinite}
+ @keyframes tapTrace{0%,38%,100%{transform:translateY(0)}9%,25%{transform:translate(-1px,var(--tap-distance))}16%,32%{transform:translateY(0)}}
+}

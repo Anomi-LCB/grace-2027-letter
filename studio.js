@@ -130,7 +130,7 @@ async function showPreview(){
  dlg.dataset.view=mode;
  if(mode==='motion'){
   const frame=document.createElement('iframe');frame.title=book.title+' 연하장 체험';frame.allow='autoplay';
-  const url=new URL(makeLink(grp,k,from,who.fullName,writer.read().length));frame.src=url.pathname+url.search+url.hash;
+  const url=new URL(makeLink(grp,k,from,who.fullName,writer.read().length));url.searchParams.set('v','22');frame.src=url.pathname+url.search+url.hash;
   frame.onload=()=>{
    if(!fresh(id))return;
    try{

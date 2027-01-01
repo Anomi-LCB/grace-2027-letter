@@ -47,6 +47,27 @@ function watchFrame(tm){
 }
 
 // Native inline video, one silent shot per tap. No video timers advance a second scene.
+// The hint lives in the footer. Keep a single real action button for touch and keyboard.
+const tapCue=(()=>{
+ const cue=document.createElement('div');
+ cue.id='tapCue';cue.setAttribute('aria-hidden','true');
+ cue.innerHTML='<span>여기를 살짝 눌러 주세요<svg viewBox="0 0 49 56" aria-hidden="true"><g><path d="M1 4.2c21-6.3 41.1 2.9 38.5 12.6C37 25.8 22 22 24 14.7c2.6-9 21.1.2 19.2 15.1-1.38 10.8-9.68 17.6-25.5 20.5"/><path d="M26 41.3c-2.7 3.9-6.8 7.5-11 9.6 4.2-.2 10.2.6 14 3.6"/></g><g><path d="M1 5c15-5.2 39-2 36 9-2.4 8.8-17.5 5.4-15 0 4.2-9.5 25.5-1.5 19 10-3.4 6-11 7.2-18.6 7.4M30.5 24.7c-2.9 3.5-6.1 5.4-10.4 6.8 3.9.4 8 1.4 11.5 3.8"/></g></svg></span><span>화면을 한 번 더 눌러 주세요</span>';
+ $('action').before(cue);
+ let timer;
+ function hide(){clearTimeout(timer);cue.classList.remove('show')}
+ function waiting(){return n>10&&ready&&!ended&&!anim&&!drag&&!s.hidden&&!document.hidden&&!dialog.open}
+ function reveal(){if(waiting())cue.classList.add('show')}
+ function reset(){
+  hide();if(!waiting())return;
+  if(step===0)reveal();
+  else timer=setTimeout(reveal,6000)
+ }
+ document.addEventListener('visibilitychange',reset);
+ new MutationObserver(reset).observe(dialog,{attributes:true,attributeFilter:['open']});
+ return {reset,hide}
+})();
+
+
 const cinema=(()=>{
  const host=document.createElement('div');host.id='cinema';host.hidden=true;host.setAttribute('aria-hidden','true');s.before(host);
  let serial=0,k=0,still=null,active=null,pending=null,playing=false,scrubbing=false,held=false,task=0,maskTimer=0,visibleFrame=false,progressTimer=0;
@@ -61,14 +82,14 @@ const cinema=(()=>{
   $('action').style.removeProperty('--film-progress');$('action').removeAttribute('aria-busy')
  }
  function clear(){
-  ++serial;clearTimeout(task);clearTimeout(maskTimer);playing=scrubbing=held=visibleFrame=false;
+  tapCue.hide();++serial;clearTimeout(task);clearTimeout(maskTimer);playing=scrubbing=held=visibleFrame=false;
   discard(active);discard(pending);active=pending=still=null;k=0;host.replaceChildren();host.hidden=true;
   stopProgress()
  }
  function layout(){
   if(k<=10)return;
   let a=clamp(2*stage.clientWidth/max(1,stage.clientHeight),.87,1.07),w=min(366,397/a);
-  host.style.width=w/390*100+'%';host.style.height=w*a/780*100+'%';
+  host.style.width=w/390*100+'%';stage.style.setProperty('--film-height',w*a/780*100+'%');
  }
  function poster(j){
   const image=new Image();image.alt='';image.decoding='async';image.draggable=false;image.src=file(j,'webp');return image
@@ -143,7 +164,7 @@ const cinema=(()=>{
     pos=step;scrubbing=visibleFrame=false;anim=null;return
    }
    let v=active||pending;
-   anim={to,from:pos,film:true,span:books[k].timing[step],tm:performance.now()};playing=true;stage.dataset.roll='yes';
+   anim={to,from:pos,film:true,span:books[k].timing[step],tm:performance.now()};playing=true;tapCue.hide();stage.dataset.roll='yes';
    $('action').setAttribute('aria-busy','true');
    if(v?.error&&!quiet&&v===pending){discard(v);pending=v=next(step)}
    if(!v||quiet||v.error){if(pending===v){discard(v);pending=null}complete();return}
@@ -215,7 +236,17 @@ function fit9(){
  }
  fit(who,()=>who.scrollWidth>stage.clientWidth*.96);
  if(n>10||changes.has(n))fit(txt,()=>txt.scrollHeight>h*(n>10?.105:.111)||txt.scrollWidth>stage.clientWidth*.99);
- fit(go,()=>go.scrollWidth>go.clientWidth+1||go.offsetHeight>h*.092);
+ if(n>10&&!anim){
+  const cue=$('tapCue'),foot=go.parentElement,space=foot.clientHeight;
+  foot.classList.toggle('compact',space<Math.max(95,h*.16));
+  foot.classList.toggle('short',space<87);
+  cue.style.removeProperty('font-size');
+  if(!step){
+   fit(cue,()=>cue.offsetWidth>stage.clientWidth*.65);
+   cue.classList.toggle('wide',go.offsetWidth>cue.offsetWidth+1.17*parseFloat(getComputedStyle(cue).fontSize))
+  }
+ }
+ fit(go,()=>go.scrollWidth>go.clientWidth+1||(n>10?go.scrollHeight>go.clientHeight+1:go.offsetHeight>h*.092));
 }
 
 
@@ -223,12 +254,12 @@ function renderStamp(){
  stage.dataset.book=n;stage.dataset.press=n>10?'yes':'no';stage.dataset.person=g.name.length>14?'long':'';stage.dataset.step=step;delete stage.dataset.moving;replay.hidden=!(n===4&&step===0&&!watchActive);$('action').disabled=false;
  const b=books[n],q=b.verse[step];
  $('to').textContent=g.name;$('verse').textContent=q[0];
- $('action').textContent=q[1];$('action').classList.toggle('final',step===b.verse.length-1);
+ $('action').textContent=q[1];$('action').classList.toggle('longCue',n>10&&q[1].length>17);$('action').classList.toggle('final',step===b.verse.length-1);
  $('dots').innerHTML=b.verse.map((_,i)=>'<b class="'+(step===i?'active':'')+'"></b>').join('');
  $('hint').textContent=n===2&&step===1?'2026. 12. 31.':n===7&&step===5?'2027년, 새해 복 많이 받으세요':'';
  $('date').innerHTML=step===b.verse.length-1?'2027 <i>✦</i> 01.01':'2026 <i>✦</i> 2027';
  for(let el of [$('verse'),$('action')]){el.classList.remove('bloom');void el.offsetWidth;el.classList.add('bloom')}
- show($('months'),n===8&&step===1);$('action').hidden=false;if(n===8&&step===1)monthUI();fit9();
+ show($('months'),n===8&&step===1);$('action').hidden=false;if(n===8&&step===1)monthUI();fit9();tapCue.reset();
 }
 function start(num){
  stopWatch();n=num;cinema.select(n);step=0;pos=0;sheet=0;anim=null;drag=null;ended=false;bursts=[];origin=performance.now();now=0;
@@ -277,6 +308,7 @@ function act(x=165,y=340){
 function point(e){const b=view.getBoundingClientRect();return {x:(e.clientX-b.left)*390/b.width,y:(e.clientY-b.top)*780/b.height}}
 s.onpointerdown=e=>{
  if(e.target.closest('button,#months')||anim||drag||e.button>0)return;
+ if(n>10)tapCue.hide();
  const xy=point(e);s.setPointerCapture(e.pointerId);drag={...xy,sx:xy.x,sy:xy.y,len:0,id:e.pointerId};
  if(n===5&&!step){rub(xy.x,xy.y);redraw()}
 };
@@ -297,7 +329,7 @@ s.onpointermove=e=>{
 };
 function release(e,stop){
  if(!drag||drag.id!==e.pointerId)return;
- let d=drag;drag=null;
+ let d=drag;drag=null;if(n>10)tapCue.reset();
  if(stop){if(pos!==step)easeTo(step);return}
  if(n===8&&step&&d.len>23){month(d.x>d.sx?-1:1);return}
  if(n===5&&step===0&&d.len>13&&d.len<92){redraw();return}
@@ -455,7 +487,7 @@ async function setup(){
  if(data.send==='1'){g=address(groups[0],'');n=11}
  const main=books[n].image;
  const art=main?request11(n):Promise.resolve();start(n);setSize();new ResizeObserver(setSize).observe(stage);requestAnimationFrame(tick);
- await Promise.all([fonts(),art,getArt('floral')]);cache.fw=cache.vigilPlate=cache.fortunePlate=null;fit9();redraw();ready=true;window.cardReady=true;if(n===4)watchStartUI(soundOn&&!music.paused);
+ await Promise.all([fonts(),art,getArt('floral')]);cache.fw=cache.vigilPlate=cache.fortunePlate=null;fit9();redraw();ready=true;tapCue.reset();window.cardReady=true;if(n===4)watchStartUI(soundOn&&!music.paused);
  if(data.send==='1')sharing(true);
 
 }

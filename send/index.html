@@ -3,7 +3,7 @@
 <base href="../"><title>은혜의 편지 · 2027 새해 연하장 만들기</title>
 <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="은혜의 편지 · 새해 연하장 만들기"><meta property="og:description" content="2027년 1월 1일 밤 12시까지 연하장을 만들 수 있습니다. 이미 주고받은 편지는 계속 열어 보실 수 있어요."><meta property="og:url" content="https://anomi-lcb.github.io/grace-2027-letter/send/"><meta property="og:image" content="https://anomi-lcb.github.io/grace-2027-letter/og/letter-0-12.jpg?v=14"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<link rel="icon" href="seal.svg"><link rel="stylesheet" href="studio.css?v=26"></head>
+<link rel="icon" href="seal.svg"><link rel="stylesheet" href="studio.css?v=27"></head>
 <body>
 <section id="studioStatus" role="status">
  <span>은혜의 편지 <b>2027</b></span>
@@ -51,7 +51,6 @@
 <div id="senderFields" class="senderFields"></div>
 </div>
 <div class="postscript"><span id="dear"></span><i></i><span id="by"></span></div>
-<div id="hasEnding" hidden><span>마지막 인사는 ‘완성 편지 보기’에서만 들려요. 카카오톡 링크에는 들어가지 않습니다.</span><button type="button" id="clearEnding">지우기</button></div>
 <button id="editText"><svg viewBox="0 0 24 24"><path d="M5 19l4-1 12-12-4-4L5 14l-1 6 6-1M14 5l4 4M4 22h16"/></svg><span>문구와 편지 수정</span></button><p class="privacy">받는 분 이름을 비우면 전체 인사로, 보내는 분 이름을 비우면 서명 없이 보내요. 링크가 있는 분은 이름과 수정한 편지를 볼 수 있어요.</p>
 <div id="buttons"><button id="copyInvite" class="mainbtn"><svg><use href="#icon-copy"/></svg>카톡 문구와 링크 복사</button>
 <div class="options"><button id="copyLink"><svg><use href="#icon-link"/></svg>링크만</button><button type="button" id="device"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 11H3v10h18V11h-2"/></svg>공유</button><a id="preview" target="_blank" rel="noopener"><svg><use href="#icon-play"/></svg>연하장 열기</a></div></div>
@@ -66,7 +65,7 @@
 </dialog>
 <dialog id="editor" aria-labelledby="editTitle">
  <div class="editTop"><div><small id="editingName"></small><h2 id="editTitle">문구와 편지 수정</h2></div><button type="button" class="exit" aria-label="수정 취소"><svg><use href="#icon-close"/></svg></button></div>
- <div class="pickMode" role="group" aria-label="수정할 부분"><button data-section="letterEdit" aria-pressed="true">편지 내용</button><button data-section="stepEdit" aria-pressed="false">장면별 문구</button><button data-section="kakaoEdit" aria-pressed="false">카톡 인사말</button><button type="button" data-section="voiceEdit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>음성 녹음</button></div>
+ <div class="pickMode" role="group" aria-label="수정할 부분"><button data-section="letterEdit" aria-pressed="true">편지 내용</button><button data-section="stepEdit" aria-pressed="false">장면별 문구</button><button data-section="kakaoEdit" aria-pressed="false">카톡 인사말</button></div>
  <div class="editScroll">
   <div id="letterEdit">
    <label>첫인사<textarea id="lead9" rows="2" maxlength="60"></textarea></label>
@@ -76,7 +75,6 @@
   </div>
   <div id="stepEdit" hidden><div id="verseFields"></div></div>
   <div id="kakaoEdit" hidden><label>링크와 함께 보낼 글<textarea id="invite9" maxlength="450" rows="8"></textarea></label><p>편지 링크와 서명은 아래에 자동으로 붙습니다. 카톡 대표 이미지는 작품과 공동체에 따라 정해집니다.</p></div>
-  <div id="voiceEdit" hidden></div>
   <p id="editNotice">수정한 내용은 이 창을 열어 둔 동안 작품별로 유지됩니다. 공유한 링크를 가진 분은 편지 내용을 볼 수 있습니다.</p>
  </div>
  <div class="editActions"><button id="original9">원문 불러오기</button><button id="apply9" class="mainbtn">적용하고 미리보기</button></div>
@@ -96,7 +94,6 @@
   <div id="coverSheet" hidden><img alt="" id="coverImage"><p id="coverCaption"></p></div>
   <div id="theater" hidden></div>
  </div>
- <div id="endingRow" hidden><div><span>내 마지막 인사 · 개인 미리듣기</span><audio id="endingPlayer" aria-label="마지막 인사" controls controlslist="nodownload" preload="metadata"></audio></div><button id="removeEnding" type="button">지우기</button></div>
  <div class="pager">
   <button id="backDesign" aria-label="이전 편지지"><svg><path d="m14 4-8 5 8 5"/></svg>이전</button>
   <a id="download" aria-label="완성 편지 이미지 저장"><svg><use href="#icon-save"/></svg>저장</a>
@@ -107,4 +104,4 @@
 
 <div id="tip" role="status" aria-live="polite"></div>
 </template>
-<script src="sender.js?v=24"></script><script src="studio.js?v=26"></script></body></html>
+<script src="sender.js?v=24"></script><script src="studio.js?v=27"></script></body></html>

@@ -1,5 +1,20 @@
 (async()=>{
 'use strict';
+function clearOldControls(root){
+ if(!root)return;
+ for(const el of root.querySelectorAll('[data-section="voiceEdit"],#voiceEdit,#endingRow,#hasEnding'))el.remove();
+}
+clearOldControls(document.getElementById('studioMarkup')?.content);
+clearOldControls(document);
+// A private window must never be able to hand a recording to this editor.
+if(new URLSearchParams(location.search).has('voice')){
+ try{
+  window.opener=null;
+  const clean=new URL(location.href);clean.searchParams.delete('voice');
+  history.replaceState(history.state,'',clean.href)
+ }catch{}
+}
+
 // Keep the creation form inert until the opening period has been checked.
 // Recipient links have their own entry points and do not pass through this code.
 async function mountStudio(){
@@ -107,7 +122,6 @@ function initial(){
  if(matchMedia('(max-width:860px)').matches)$('shelf').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});
 }
 $('reset').onclick=()=>{
- voice26.remove();
  for(const k of [...changes.keys()])rewrite9(k,[]);invites.clear();selected=11;gi=0;theme='전체';filmShelf=false;q.delete('from');q.delete('tlen');q.delete('to');expand(false);initial();
  $('shelf').scrollLeft=0;$('contents').open=false;
  if(location.search||location.hash)history.replaceState({},'',location.pathname);toast('처음 설정으로 돌아왔습니다.')
@@ -154,7 +168,6 @@ function fitMotion(){
 }
 new ResizeObserver(fitMotion).observe(viewer);
 function detach(){
- voice26.hide();
  const f=$('theater').querySelector('iframe');
  if(f){try{f.contentWindow.document.querySelectorAll('audio').forEach(a=>a.pause())}catch{}f.remove()}
 }
@@ -203,7 +216,6 @@ async function showPreview(){
   img.src=url;await img.decode();if(!fresh(id))return;
   $('status8').textContent='';img.hidden=false;viewer.classList.toggle('tall9',img.naturalHeight>2210);
   $('download').href=url;$('download').download='2027_'+book.title+'.jpg';
-  voice26.show(k,mode);
  }catch{error8(id)}
 }
 function shift(delta){
@@ -234,97 +246,12 @@ function greeting9(){
  const group=groups[gi],text=messageFor(group,selected,$('recipient').value,'','');
  return text.trim()
 }
-// The private recorder receives an encrypted local file. Only a chosen ending
-// leaves the recorder, in memory, for this one local preview.
-const voice26=(()=>{
- let frame=null,clip=null,discard=0,applying=null,received=null;
- const player=$('endingPlayer'),row=$('endingRow'),tag=$('voiceEdit'),domain=location.origin;
- function tell(act,other={}){
-  if(frame)frame.contentWindow?.postMessage({scope:'greeting26',act,...other},domain)
- }
- function unload(){
-  if(frame){try{frame.contentWindow.stopPrivateTake?.()}catch{}frame.remove();frame=null}
-  editor.removeAttribute('data-recording');received=null;applying=null
- }
- function remove(){
-  player.pause();player.removeAttribute('src');player.load();
-  if(clip)URL.revokeObjectURL(clip.uri);
-  clip=null;clearTimeout(discard);row.hidden=true;
-  $('hasEnding').hidden=true
- }
- function hide(){player.pause();row.hidden=true}
- function identity(k){return JSON.stringify([k,gi,$('recipient').value.trim(),sig,books[k].closing||closing9,books[k].letter,books[k].intro||''])}
- function changed(){
-  if(clip&&clip.key!==identity(selected))remove()
- }
- function show(k,mode){
-  hide();if(clip&&clip.key===identity(k)&&mode==='letter')row.hidden=false
- }
- function part(name){
-  const on=name==='voiceEdit';
-  editor.toggleAttribute('data-recording',on);
-  if(!on){
-   if(frame)try{const f=frame.contentWindow;if(f?.pausePrivateTake)f.pausePrivateTake();else tell('pause')}catch{tell('pause')}
-   return
-  }
-  $('error9').textContent='';
-  if(frame){tell('show');return}
-  frame=document.createElement('iframe');frame.title='개인용 마지막 인사 녹음실';
-  frame.allow='microphone';frame.referrerPolicy='no-referrer';frame.src='voice/?v=26';
-  frame.style.height='492px';tag.replaceChildren(frame)
- }
- function commit(){
-  if(!applying)return;
-  const {wave,line,signature}=applying;
-  remove();writer.reset(signature,null);sig=writer.read().signature;
-  clip={uri:URL.createObjectURL(new Blob([wave],{type:'audio/wav'})),key:identity(selected)};
-  player.src=clip.uri;$('hasEnding').hidden=false;discard=setTimeout(remove,300000);
-  applying=null
- }
- window.addEventListener('message',e=>{
-  const m=e.data;
-  if(!m||m.scope!=='greeting26'||creationWindow.closed())return;
-  if(e.source===window.opener&&e.origin==='null'&&m.act==='sealed'&&q.get('voice')==='1'&&editor.open&&frame){
-   if(typeof m.packet==='string'&&m.packet.startsWith('GP26.')&&m.packet.length<2800000){
-    received=m.packet;tell('sealed',{packet:received});window.opener=null
-   }
-   return
-  }
-  if(!frame||e.origin!==domain||e.source!==frame.contentWindow||!editor.open)return;
-  if(m.act==='ready'){
-   if(tag.hidden)tell('pause');
-   if(received)tell('sealed',{packet:received});
-   else if(window.opener&&q.get('voice')==='1')window.opener.postMessage({scope:'greeting26',act:'link'},'*');
-  }else if(m.act==='height'&&Number.isFinite(m.height)){
-   frame.style.height=Math.max(230,Math.min(1250,Math.round(m.height)))+'px'
-  }else if(m.act==='use'&&!tag.hidden){
-   if(!(m.wave instanceof Uint8Array)||m.wave.length<24000||m.wave.length>1600000||
-    typeof m.line!=='string'||m.line.length>32||!m.line.trim()||
-    typeof m.signature!=='string'||m.signature.length>32||!m.signature.trim())return;
-   applying={wave:m.wave,line:m.line,signature:m.signature};
-   const old=$('closing9').value;$('closing9').value=m.line;
-   $('apply9').click();
-   if(applying){applying=null;$('closing9').value=old}
-  }
- });
- editor.addEventListener('close',()=>{if(!editor.open)unload()});
- $('removeEnding').onclick=remove;
- $('clearEnding').onclick=remove;
- document.addEventListener('visibilitychange',()=>{if(document.hidden)player.pause()});
- function end(){unload();remove()}
- window.addEventListener('pagehide',end);
- window.addEventListener('creationended',end);
- return{part,remove,hide,show,commit,changed,unload}
-})();
-
 function sync9(){
- voice26.changed();
  $('editText').querySelector('span').textContent=(changes.has(selected)||invites.has(selected))?'문구와 편지 수정 · 편집됨':'문구와 편지 수정';
  if(invites.has(selected))message=invites.get(selected)+'\n\n'+url+(sig?'\n\n'+sig:'');
  $('message').value=message
 }
 function part9(tag){
- voice26.part(tag);
  for(let e of parts){let on=e.dataset.section===tag;e.setAttribute('aria-pressed',String(on));$(e.dataset.section).hidden=!on}
  editor.querySelector('.editScroll').scrollTop=0
 }
@@ -362,7 +289,6 @@ $('apply9').onclick=()=>{
  const invite=read('invite9','kakaoEdit',22);if(failed)return;
  if(data[0]===note9(selected,address(groups[gi],$('recipient').value)))data[0]=null;
  rewrite9(selected,data);
- voice26.commit();
  if(invite!==greeting9())invites.set(selected,invite);else invites.delete(selected);
  editor.close();update();browse(selected)
 };
@@ -407,7 +333,6 @@ recovery.addEventListener('close',()=>{field.value='';status.textContent=''});
 apply.onclick=()=>{
  let restored;try{restored=readInvitation()}catch{inspectInvitation();return}
  const {k,j,diff,params,greeting}=restored;
- voice26.remove();
  gi=j;selected=k;theme='전체';filmShelf=false;
  for(const name of ['from','to','tlen']){if(params.has(name))q.set(name,params.get(name));else q.delete(name)}
  rewrite9(k,diff);invites.delete(k);expand(false);initial();
@@ -420,5 +345,4 @@ apply.onclick=()=>{
  toast('편지를 불러왔어요. 내용을 확인하고 카카오톡으로 공유하세요.')
 };
 if(q.get('recover')==='1')startRecovery();
-else if(q.get('voice')==='1'){fields9(false);editor.showModal();part9('voiceEdit')}
 })();

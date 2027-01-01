@@ -163,6 +163,7 @@ export function attach(letter,callbacks){
  topButton.onclick=()=>callbacks.direct();
  btn.onclick=()=>audio.paused||audio.ended?play(true):pause();
  audio.onplay=audio.onpause=audio.ontimeupdate=sync;
+ audio.onplaying=()=>window.letterUsage?.heard();
  audio.onended=()=>{sync();engaged=false;callbacks.resume()};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
  window.addEventListener('pagehide',e=>{pause();if(!e.persisted)URL.revokeObjectURL(track)});

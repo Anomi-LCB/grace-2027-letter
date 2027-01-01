@@ -1,3 +1,95 @@
+// Count visible pages and actions only. Never transmit addresses, text,
+// recipient data, tokens, credentials, audio, or persistent visitor IDs.
+;(()=>{
+ 'use strict';
+ try{
+  const site='https://anomi-lcb.github.io/grace-2027-letter/';
+  const endpoint='https://winter-letters-delivery.anomi-7.chatgpt.site/usage/open';
+  if(location.origin!=='https://anomi-lcb.github.io'||!location.pathname.startsWith('/grace-2027-letter/')||
+    navigator.globalPrivacyControl||navigator.doNotTrack==='1'||typeof fetch!=='function'||window.letterUsage)return;
+  const perf=window.performance;
+  let kind=-1,design=0,team=0,active=false,flags=0,recorded=0,bytes=0,nav=false,firstMissing=false,scheduled=0,observer=null,seen=0;
+  function incomplete(){if(!firstMissing){flags|=32;firstMissing=true}}
+  function measure(entry){
+   if(!entry.name.startsWith(site)||entry.initiatorType==='iframe')return;
+   const size=entry.transferSize,encoded=entry.encodedBodySize;
+   if(!Number.isFinite(size)||!Number.isFinite(encoded)){incomplete();return}
+   if(size>300&&encoded>0)bytes+=Math.min(encoded,size-300);
+   else if(size>300&&encoded===0)incomplete()
+  }
+  function read(){
+   if(!perf?.getEntriesByType){incomplete();return}
+   if(!nav){
+    const entry=perf.getEntriesByType('navigation')[0];
+    if(entry?.responseEnd>0){measure(entry);nav=true}
+    else if(!entry)incomplete()
+   }
+   if(observer){for(const row of observer.takeRecords())measure(row)}
+   else{
+    const rows=perf.getEntriesByType('resource');
+    if(rows.length<seen){seen=0;incomplete()}
+    for(;seen<rows.length;seen++)measure(rows[seen])
+   }
+  }
+  function flush(){
+   clearTimeout(scheduled);scheduled=0;
+   if(!active)return;
+   try{read()}catch{incomplete()}
+   if(!flags&&!bytes)return;
+   if(bytes>80000000){bytes=80000000;incomplete()}
+   const body=JSON.stringify([1,kind,flags&1?design:0,flags&1?team:0,flags,Math.max(0,Math.round(bytes))]);
+   flags=bytes=0;
+   try{
+    fetch(endpoint,{method:'POST',body,mode:'cors',credentials:'omit',cache:'no-store',
+     referrerPolicy:'no-referrer',redirect:'error',keepalive:true}).catch(()=>{})
+   }catch{}
+  }
+  function later(){
+   if(active&&!scheduled)scheduled=setTimeout(flush,4000)
+  }
+  function begin(){
+   if(kind<0||active||document.prerendering||document.visibilityState!=='visible')return;
+   active=true;flags|=1;
+   try{
+    perf.setResourceTimingBufferSize?.(1000);
+    if(!window.PerformanceResourceTiming||!('transferSize' in window.PerformanceResourceTiming.prototype))incomplete();
+    if(!window.PerformanceObserver?.supportedEntryTypes?.includes('resource'))throw Error();
+    const po=new PerformanceObserver(list=>{
+     try{for(const entry of list.getEntries())measure(entry);if(bytes||flags)later()}catch{incomplete()}
+    });
+    po.observe({type:'resource',buffered:true});observer=po
+   }catch{}
+   if(!observer){
+    for(const e of ['load','loadeddata','suspend'])document.addEventListener(e,later,true)
+   }
+   window.addEventListener('load',later,{once:true});
+   window.addEventListener('pagehide',flush);
+   scheduled=setTimeout(flush,180)
+  }
+  function once(flag){
+   if(kind!==0||!active||recorded&flag)return;
+   recorded|=flag;flags|=flag;flush()
+  }
+  document.addEventListener('click',event=>{
+   if(!event.isTrusted||!active||kind===2||kind===4)return;
+   const button=event.target?.closest?.('button');
+   if(!button||button.disabled)return;
+   if(button.id==='device'&&button.classList.contains('talkShare')){flags|=8;flush()}
+   else if(['copyInvite','copyLink','shareInvite','shareLink'].includes(button.id)){flags|=16;flush()}
+  },true);
+  document.addEventListener('prerenderingchange',begin,{once:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else if(!active)begin();else later()});
+  window.letterUsage={
+   start(mode){
+    if(kind>=0)return;
+    kind=window.top!==window?2:mode;
+    if(kind===0){design=Number(document.body.dataset.n);team=Number(document.body.dataset.g)}
+    begin()
+   },
+   read(){once(2)},heard(){once(4)}
+  }
+ }catch{}
+})();
 const assetRoot=document.querySelector('base');if(assetRoot)assetRoot.href=document.baseURI;
 const $=id=>document.getElementById(id),stage=$('stage'),view=$('view'),V=view.getContext('2d'),s=$('story'),dialog=$('panel'),music=$('music'),bell=$('bell');
 const isPresent=/^#n=/.test(location.hash)||new URLSearchParams(location.search).has('gift');
@@ -377,7 +469,7 @@ function finish(listen=false){
  if(!ready11(n)){const book=n;request11(n).then(()=>{if(book===n&&ready11(n))finish(listen);else if(book===n)note("그림을 불러오지 못했어요. 다시 열어 주세요.")});return}
  stopWatch();cinema.clear();ended=true;drag=null;anim=null;show(s,false);show($('finish'),true);$('date').innerHTML='2027 <i>✦</i> 01.01';
  let out=still(n,g,sign);const longCard9=out.height>2210;$('card').src=out.toDataURL('image/jpeg',.963);out.width=0;
- $('card').alt=letterWords(n,g,sign);$('finish').classList.toggle('scroll9',longCard9);$('finish').scrollTop=0;$('finish').classList.add('bloom');
+ $('card').alt=letterWords(n,g,sign);$('finish').classList.toggle('scroll9',longCard9);$('finish').scrollTop=0;$('finish').classList.add('bloom');window.letterUsage?.read();
  if(greetingPlayer){greetingPlayer.go(listen===true);$('toggleGreeting')?.focus({preventScroll:true})}
  else if(document.activeElement===$('action'))$('save').focus({preventScroll:true})
 }
@@ -544,7 +636,7 @@ async function setup(){
  if(isPresent){
   let post;
   try{
-   post=await import(new URL('parcel.js?v=29',document.baseURI).href);
+   post=await import(new URL('parcel.js?v=30',document.baseURI).href);
    const item=await post.receipt();
    recipient=item.person;g=address(item.team,recipient);sign=shareSign=item.signature;titleHint=item.params.get('tlen');
    greetingPlayer=post.attach(item,{
@@ -567,7 +659,7 @@ async function setup(){
  if(data.send==='1'){g=address(groups[0],'');n=11}
  const main=books[n].image;
  const art=main?request11(n):Promise.resolve();start(n);setSize();new ResizeObserver(setSize).observe(stage);requestAnimationFrame(tick);
- await Promise.all([fonts(),art,getArt('floral')]);cache.fw=cache.vigilPlate=cache.fortunePlate=null;fit9();redraw();ready=true;tapCue.reset();window.cardReady=true;if(isPresent){stage.inert=false;opening?.remove()}if(n===4)watchStartUI(soundOn&&!music.paused);
+ await Promise.all([fonts(),art,getArt('floral')]);cache.fw=cache.vigilPlate=cache.fortunePlate=null;fit9();redraw();ready=true;tapCue.reset();window.cardReady=true;window.letterUsage?.start(0);if(isPresent){stage.inert=false;opening?.remove()}if(n===4)watchStartUI(soundOn&&!music.paused);
  if(data.send==='1')sharing(true);
 
 }

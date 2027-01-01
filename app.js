@@ -1,7 +1,9 @@
 const assetRoot=document.querySelector('base');if(assetRoot)assetRoot.href=document.baseURI;
 const $=id=>document.getElementById(id),stage=$('stage'),view=$('view'),V=view.getContext('2d'),s=$('story'),dialog=$('panel'),music=$('music'),bell=$('bell');
 const params=currentLetterParams(),data=document.body.dataset,saveData=window.localData||{},asset=file=>saveData[file]||(/\.(jpg|webp|mp4)$/.test(file)?file+'?v=14':file);
-let recipient=tidyName(params.get('to'),18),g=address(groups[+data.g||0],recipient),n=+data.n||g.first,sign=tidyName(params.get('from')??defaultSignature,32),step=0,pos=0,drag=null,anim=null,ended=false,dpr=2,ready=false,notifyTimer,origin=performance.now(),last=0,now=0,panelMode='';
+// Keep the original inscription on old cards without prefilling a new sender.
+let shareSign=tidyName(params.get('from'),32);
+let recipient=tidyName(params.get('to'),18),g=address(groups[+data.g||0],recipient),n=+data.n||g.first,sign=params.has('from')||data.send==='1'?shareSign:defaultSignature,step=0,pos=0,drag=null,anim=null,ended=false,dpr=2,ready=false,notifyTimer,origin=performance.now(),last=0,now=0,panelMode='';
 const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const show=(el,yes)=>{el.hidden=!yes};
 function clean(v){return Array.from(v.replace(/[\u0000-\u001F\u007F\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,24).join('')}
@@ -449,8 +451,8 @@ function sharing(full=false){
  '<button class="second" id="apply">이 이름으로 미리보기</button>'+
  (location.protocol.startsWith('http')?'<a id="studioOpen" class="second" target="_blank" rel="noopener">연하장 만들기에서 열기 ↗</a>':'');
  panel(full?'연하장 보내기':'이 연하장 공유하기',html,full?'sender':'share');
- let who=groups[grp],num=n,from=sign,link='',r=recipient;
- const writer=senderFields.editor($('senderFields'),update);writer.reset(sign,titleHint);$('recipient').value=r;
+ let who=groups[grp],num=n,from=shareSign,link='',r=recipient;
+ const writer=senderFields.editor($('senderFields'),update);writer.reset(shareSign,titleHint);$('recipient').value=r;
  function update(){
  $('manualCopy')?.remove();
  const author=writer.read();from=author.signature;r=tidyName($('recipient').value,18);link=makeLink(who,num,from,r,author.length);$('link').value=link;
@@ -471,7 +473,7 @@ function sharing(full=false){
   invite:messageFor(who,num,r,from,link),image:$('cover').src,recipient:recipientLine(r,who),signature:from
  });
  $('apply').onclick=()=>{
- let end=ended;titleHint=writer.read().length;close();recipient=r;g=address(who,r);sign=from;start(num);if(end)finish();
+ let end=ended;titleHint=writer.read().length;close();recipient=r;g=address(who,r);sign=shareSign=from;start(num);if(end)finish();
  if(location.protocol.startsWith('http'))history.replaceState({},'',new URL(link).pathname+new URL(link).search+new URL(link).hash)
  };update()
 }

@@ -356,7 +356,9 @@ function address(group,raw){
 function routeCard(group,num){return (group.key==='hello'?'':group.key+'/')+(num===group.first?'':'card-'+num+'/')}
 function makeLink(group,num,sign,who,length=null){
  let q=new URLSearchParams();
- if(tidyName(who,18))q.set('to',tidyName(who,18));if(sign!==defaultSignature)q.set('from',tidyName(sign,32));
+ if(tidyName(who,18))q.set('to',tidyName(who,18));
+ // Explicitly store even an empty signature. Only older cards lacked this field.
+ q.set('from',tidyName(sign,32));
  if(sign&&length!=null&&/^(?:[0-9]|10)$/.test(String(length)))q.set('tlen',String(length));
  const base=BASE+routeCard(group,num);
  if(changes.has(num))return base+'?v=21'+messageTail(num,q);
@@ -364,7 +366,7 @@ function makeLink(group,num,sign,who,length=null){
 }
 function studioLink(url,group,num){
  const link=new URL(url),studio=new URL('send/',BASE);
- studio.search=link.search;studio.searchParams.set('v','21');studio.searchParams.set('card',num);studio.searchParams.set('group',group.key);
+ studio.search=link.search;studio.searchParams.set('v','23');studio.searchParams.set('card',num);studio.searchParams.set('group',group.key);
  studio.hash=link.hash;return studio.pathname+studio.search+studio.hash
 }
 function messageFor(group,num,who,signature,url){

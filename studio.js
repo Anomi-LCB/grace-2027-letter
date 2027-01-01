@@ -57,8 +57,7 @@ function update(){
 }
 function initial(){
  $('audience').value=gi;$('recipient').value=tidyName(q.get('to'),18);
- let from=q.has('from')?tidyName(q.get('from'),32):defaultSignature;
- writer.reset(from,q.get('tlen'));
+ writer.reset(q.get('from'),q.get('tlen'));
  options();catalog();update();if(filmShelf)expand(true);
  if(matchMedia('(max-width:860px)').matches)$('shelf').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});
 }
@@ -130,7 +129,7 @@ async function showPreview(){
  dlg.dataset.view=mode;
  if(mode==='motion'){
   const frame=document.createElement('iframe');frame.title=book.title+' 연하장 체험';frame.allow='autoplay';
-  const url=new URL(makeLink(grp,k,from,who.fullName,writer.read().length));url.searchParams.set('v','22');frame.src=url.pathname+url.search+url.hash;
+  const url=new URL(makeLink(grp,k,from,who.fullName,writer.read().length));url.searchParams.set('v','23');frame.src=url.pathname+url.search+url.hash;
   frame.onload=()=>{
    if(!fresh(id))return;
    try{
@@ -246,6 +245,8 @@ function readInvitation(){
  for(let j=0;j<groups.length;j++)for(let k=1;k<books.length;k++){
   if(routeCard(groups[j],k)!==path)continue;
   const {diff,params}=parseLetterLink(u,k);
+  // Old invitations sometimes omitted the original printed signature.
+  if(!params.has('from'))params.set('from',defaultSignature);
   const greeting=raw.slice(0,match.index).trim();
   if(greeting.length>450||greeting.split('\n').length>22||hits.length>1)throw Error('ambiguous');
   return {k,j,diff,params,greeting}

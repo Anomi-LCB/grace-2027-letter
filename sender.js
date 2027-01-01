@@ -22,8 +22,8 @@ const senderFields=(()=>{
   return {raw,name,title,end}
  }
  function editor(target,onChange){
-  target.innerHTML='<label>보내는 분 이름<input type="text" id="senderName" maxlength="18" placeholder="이름을 입력하세요" autocomplete="off"></label>'+
-   '<label>직함<select id="senderTitle" aria-label="보내는 분 직함"><option value="">직함 없음</option>'+
+  target.innerHTML='<label>보내는 분 이름<input type="text" id="senderName" maxlength="18" autocomplete="off"></label>'+
+   '<label>직함<select id="senderTitle" aria-label="보내는 분 직함" autocomplete="off"><option value="" hidden></option><option value="none">직함 없음</option>'+
    roles.map(r=>'<option>'+r+'</option>').join('')+'<option value="custom">직접 입력</option></select></label>'+
    '<label class="customTitleField" hidden>직함 직접 입력<input id="customTitle" maxlength="10" placeholder="예) 찬양대 지휘자" autocomplete="off"></label>';
   const name=target.querySelector('#senderName'),choice=target.querySelector('#senderTitle'),custom=target.querySelector('#customTitle');
@@ -43,7 +43,7 @@ const senderFields=(()=>{
    if(inherited)return inherited;
    const entered=tidyName(name.value,18);
    if(!entered)return {signature:'',length:null};
-   const role=choice.value==='custom'?cleanTitle(custom.value):choice.value;
+   const role=choice.value==='custom'?cleanTitle(custom.value):choice.value==='none'?'':choice.value;
    const parts=splitName(entered);
    const bare=role&&parts.name.endsWith(' '+role)?parts.name.slice(0,-1-role.length):parts.name;
    const signature=space(space(bare,role),parts.end||'올림');

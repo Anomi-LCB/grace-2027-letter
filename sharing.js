@@ -83,7 +83,7 @@ const cardShare=(()=>{
  }
  // Only the web platform's PUBLIC JavaScript key belongs here.
  // The registered site and the allowed product links must both use the Pages origin.
- const javascriptKey='';
+ const javascriptKey='9c4b40b2d44ab8208dd6484d3e48ecc9';
  const kakaoEnabled=!!javascriptKey&&location.origin===new URL(BASE).origin&&location.pathname.startsWith(new URL(BASE).pathname);
  let sdkStatus='idle',pending;
  function loadTalk(){

@@ -231,3 +231,11 @@ body:has(#shareChoices[open]){overflow:hidden}
 .options #device:hover{background:#dce9dc}
 .options #device svg{width:17px;height:17px;stroke-width:1.9}
 @media(max-width:350px){.options>*{gap:3px}.options svg{width:14px}}
+
+#buttons.hasTalk #device,#panel #device.talkShare{width:100%;background:#fee500;color:#191600;min-height:50px;border:0;font:700 16px/1.4 system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-.035em;border-radius:9px}
+#buttons.hasTalk #device:hover,#panel #device.talkShare:hover{background:#f9df00}
+#buttons.hasTalk #device:disabled,#panel #device.talkShare:disabled{cursor:progress;background:#fff1a1;color:#524914}
+#buttons.hasTalk .options #copyInvite{flex:1.54;min-width:0}
+#buttons.hasTalk .options a{flex:1.4}
+#buttons.hasTalk .options #copyLink{flex:1;min-width:0}
+@media(max-width:369px){#buttons.hasTalk .options svg{display:none}#buttons.hasTalk .options button,#buttons.hasTalk .options a{font-size:12px}}

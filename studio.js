@@ -76,7 +76,9 @@ async function copy(v){
 }
 $('copyInvite').onclick=async()=>{if(await copy(message))toast('문구와 링크를 복사했어요. 카카오톡에 붙여 넣어 주세요.')};
 $('copyLink').onclick=async()=>{if(await copy(url))toast('이 연하장의 링크를 복사했습니다.')};
+cardShare.bindTalk($('device'));
 $('device').onclick=()=>cardShare.open({
+ cover:shareCover(groups[gi],selected),greeting:invites.get(selected)||greeting9(),
  title:books[selected].title,text:(invites.get(selected)||greeting9())+(sig?'\n\n'+sig:''),url,invite:message,
  image:'tile'+selected+'.jpg?v=14',recipient:$('dear').textContent,signature:sig
 });

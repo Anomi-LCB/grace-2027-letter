@@ -18,3 +18,9 @@ GitHub Pages에 정적 파일로 배포합니다. send/는 작성 화면이고 �
 글꼴 라이선스는 [grace-OFL.txt](grace-OFL.txt), [ink-OFL.txt](ink-OFL.txt), [numeral-OFL.txt](numeral-OFL.txt)에서 확인할 수 있습니다.
 
 QR 코드는 기기에서 생성합니다. 생성에 사용하는 [qrcode-generator 2.0.4](qr.js)의 MIT 라이선스는 해당 파일에 포함되어 있습니다.
+
+## 카카오톡 공유 설정
+
+카카오디벨로퍼스에서 이 서비스의 ‘JavaScript SDK 도메인’과 ‘제품 링크 관리 → 웹 도메인’에 https://anomi-lcb.github.io을 등록합니다. sharing.js의 javascriptKey에는 해당 앱의 공개 JavaScript 키만 사용합니다. 어드민 키, REST API 키, 클라이언트 시크릿은 포함하지 않습니다. 키가 없거나 배포 주소 밖에서 열면 기기 공유와 복사 기능을 사용합니다.
+
+[카카오톡 공유 공식 문서](https://developers.kakao.com/docs/ko/kakaotalk-share/js-link) · [도메인 설정](https://developers.kakao.com/docs/ko/kakaotalk-share/faq)

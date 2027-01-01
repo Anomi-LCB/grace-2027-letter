@@ -432,7 +432,9 @@ function sharing(full=false){
  }
  $('copyInvite').onclick=()=>copyText(messageFor(who,num,r,from,link));
  $('recipient').oninput=update;$('link').onclick=e=>e.target.select();$('copyLink').onclick=()=>copyText(link);
+ cardShare.bindTalk($('device'));
  $('device').onclick=()=>cardShare.open({
+  cover:shareCover(who,num),greeting:messageFor(who,num,r,'','').trim(),
   title:books[num].title,text:recipientLine(r,who)+' 새해 복 많이 받으세요.'+(from?'\n'+from:''),url:link,
   invite:messageFor(who,num,r,from,link),image:$('cover').src,recipient:recipientLine(r,who),signature:from
  });

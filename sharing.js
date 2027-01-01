@@ -81,7 +81,90 @@ const cardShare=(()=>{
   d.onclose=()=>{job++;d.remove()};
   document.body.append(d);d.showModal()
  }
+ // Only the web platform's PUBLIC JavaScript key belongs here.
+ // The registered site and the allowed product links must both use the Pages origin.
+ const javascriptKey='';
+ const kakaoEnabled=!!javascriptKey&&location.origin===new URL(BASE).origin&&location.pathname.startsWith(new URL(BASE).pathname);
+ let sdkStatus='idle',pending;
+ function loadTalk(){
+  if(!kakaoEnabled||sdkStatus==='ready'||sdkStatus==='loading')return;
+  sdkStatus='loading';
+  const script=document.createElement('script');
+  script.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js';
+  script.integrity='sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj';
+  script.crossOrigin='anonymous';script.referrerPolicy='strict-origin-when-cross-origin';script.async=true;
+  const fail=()=>{sdkStatus='unavailable';script.remove();updateButtons()};
+  script.onerror=fail;
+  script.onload=()=>{
+   try{
+    const api=window.Kakao;
+    if(!api.isInitialized())api.init(javascriptKey);
+    if(!api.isInitialized()||typeof api.Share?.sendDefault!=='function')throw Error('Sharing unavailable');
+    sdkStatus='ready';updateButtons()
+   }catch{fail()}
+  };
+  document.head.append(script)
+ }
+ function updateButtons(){
+  clearTimeout(pending);
+  const button=document.getElementById('device');
+  if(!button||!button.classList.contains('talkShare'))return;
+  const busy=sdkStatus==='loading';
+  button.disabled=busy;button.setAttribute('aria-busy',String(busy));
+  button.textContent=busy?'카카오톡 연결 중…':'카카오톡 공유하기';
+  if(busy)pending=setTimeout(()=>{
+   if(button.isConnected&&sdkStatus==='loading'){
+    button.disabled=false;button.setAttribute('aria-busy','false');button.textContent='카카오톡 공유하기'
+   }
+  },4000)
+ }
+ function bindTalk(button){
+  if(!kakaoEnabled)return;
+  button.classList.add('talkShare');
+  const container=button.closest('#buttons'),copyButton=document.getElementById('copyInvite');
+  if(container){
+   const row=button.parentElement;
+   container.classList.add('hasTalk');
+   button.classList.add('mainbtn');container.prepend(button);
+   copyButton.classList.remove('mainbtn');copyButton.textContent='문구와 링크 복사';row.prepend(copyButton);
+   const help=document.querySelector('#guide li:last-child');
+   if(help)help.textContent='‘카카오톡 공유하기’를 누른 뒤 카카오톡에서 친구나 채팅방을 선택해 전송하세요. 직접 붙여 넣으려면 ‘문구와 링크 복사’를 이용하세요.'
+  }else if(copyButton){
+   copyButton.before(button);copyButton.classList.replace('primary','second')
+  }
+  loadTalk();updateButtons()
+ }
+ function sendToTalk(data){
+  const {url,recipient,signature,cover,greeting,title}=data;
+  const image=new URL(cover,BASE).href;
+  if(!url.startsWith(BASE)||!image.startsWith(BASE+'og/'))throw Error('Invalid letter');
+  const link={webUrl:url,mobileWebUrl:url};
+  const line=greeting.startsWith(recipient+'\n')?greeting.slice(recipient.length+1):greeting;
+  const feed={
+   objectType:'feed',
+   content:{title:recipient+(signature?' · '+signature:''),description:line.trim()||title,
+    imageUrl:image,imageWidth:1200,imageHeight:630,link},
+   buttons:[{title:'연하장 열기',link:{...link}}]
+  };
+  // A direct call in the tap handler preserves the gesture needed by apps and popups.
+  return window.Kakao.Share.sendDefault(feed)
+ }
+ function talkProblem(data){
+  if(document.querySelector('#shareChoices[open]'))return;
+  alternatives(data);
+  const hint=document.querySelector('#shareChoices .shareHelp');
+  if(hint)hint.textContent='카카오톡을 열 수 없어요. 연결을 확인한 뒤 다시 시도하거나, 문구와 링크를 복사해 카카오톡에 붙여 넣어 주세요.'
+ }
+ if(kakaoEnabled&&document.getElementById('composer'))loadTalk();
+
  async function open(data){
+  if(kakaoEnabled){
+   if(sdkStatus!=='ready'){loadTalk();updateButtons();talkProblem(data);return}
+   try{await sendToTalk(data)}catch(error){
+    if(error?.name!=='AbortError')talkProblem(data)
+   }
+   return
+  }
   const {title,text,url}=data,packet={title,text,url};
   try{
    if(typeof navigator.share==='function'&&(typeof navigator.canShare!=='function'||navigator.canShare(packet))){
@@ -90,5 +173,5 @@ const cardShare=(()=>{
   }catch(err){if(err?.name==='AbortError')return}
   if(!document.querySelector('#shareChoices[open]'))alternatives(data)
  }
- return {open,copy,selectAll}
+ return {open,copy,selectAll,bindTalk}
 })();

@@ -70,16 +70,16 @@ $('reset').onclick=()=>{
 $('recipient').oninput=update;
 $('audience').onchange=()=>{gi=Number($('audience').value);update()};
 async function copy(v){
- try{await navigator.clipboard.writeText(v);return true}catch{}
- const x=document.createElement('textarea');x.value=v;x.readOnly=true;Object.assign(x.style,{position:'fixed',top:'0',left:'-5000px'});document.body.append(x);x.focus();x.select();x.setSelectionRange(0,v.length);
- let ok=false;try{ok=document.execCommand('copy')}catch{}x.remove();
- if(!ok){$('contents').open=true;$('message').value=v;$('message').focus();$('message').select();toast('아래 선택된 문구를 길게 눌러 복사하세요.')}
- return ok
+ if(await cardShare.copy(v,document.body))return true;
+ $('contents').open=true;$('message').value=v;cardShare.selectAll($('message'));$('message').scrollIntoView({block:'nearest'});
+ toast('선택된 내용을 길게 눌러 복사하세요.');return false
 }
-$('copyInvite').onclick=async()=>{if(await copy(message))toast('카카오톡 대화창에 붙여 넣어 보내세요.')};
+$('copyInvite').onclick=async()=>{if(await copy(message))toast('문구와 링크를 복사했어요. 카카오톡에 붙여 넣어 주세요.')};
 $('copyLink').onclick=async()=>{if(await copy(url))toast('이 연하장의 링크를 복사했습니다.')};
-$('device').hidden=!navigator.share;
-$('device').onclick=async()=>{try{await navigator.share({title:books[selected].title,text:(invites.get(selected)||greeting9())+(sig?'\n\n'+sig:''),url})}catch(err){if(err.name!=='AbortError')$('copyInvite').click()}};
+$('device').onclick=()=>cardShare.open({
+ title:books[selected].title,text:(invites.get(selected)||greeting9())+(sig?'\n\n'+sig:''),url,invite:message,
+ image:'tile'+selected+'.jpg?v=14',recipient:$('dear').textContent,signature:sig
+});
 $('message').onclick=e=>e.target.select();$('contents').ontoggle=()=>{if(!$('contents').open)$('message').value=message};
 $('help').onclick=()=>$('guide').showModal();
 for(let d of document.querySelectorAll('dialog')){

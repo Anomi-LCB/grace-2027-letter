@@ -231,3 +231,32 @@ body:has(#stage[data-book="10"]):before{opacity:var(--sky,0)}
  .senderFields input,.senderFields select{padding-left:8px;padding-right:6px}
 }
 @media(max-width:350px){.senderFields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* Share choices for browsers that cannot open the system share menu. */
+body:has(#shareChoices[open]){overflow:hidden}
+#shareChoices{box-sizing:border-box;color:#183c33;background:#fffdf7;width:min(92vw,396px);max-width:calc(100vw - 18px);max-height:92vh;max-height:92dvh;margin:auto;padding:16px 20px 20px;overflow:auto;overscroll-behavior:contain;border:1px solid #e8e2d5;border-radius:18px;line-height:1.5;letter-spacing:-.03em;word-break:keep-all;box-shadow:0 18px 88px #001c1660}
+#shareChoices::backdrop{background:#10261fa6;backdrop-filter:blur(6px)}
+#shareChoices .shareTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#shareChoices h2{font:650 22px/1.4 Serif,serif;margin:0;letter-spacing:-.05em}
+#shareChoices button{cursor:pointer;min-height:46px;touch-action:manipulation;line-height:1.4;font-weight:600;text-align:center}
+#shareChoices #shareExit{font:normal 27px/1 system-ui,sans-serif;color:#5d6a60;min-width:44px;min-height:44px;margin:-4px -9px -4px 0;border-radius:50%}
+#shareChoices .shareCard{display:flex;align-items:center;gap:14px;padding:14px 0;margin:6px 0 14px;border-block:1px solid #dedbd0;overflow-wrap:anywhere}
+#shareChoices img{width:74px;height:74px;flex:none;object-fit:cover;border-radius:9px}
+#shareChoices .shareCard div{min-width:0}
+#shareChoices .shareCard small,#shareChoices .shareCard span{display:block;font-size:13px;color:#76542c}
+#shareChoices strong{display:block;font:650 18px/1.5 Serif,serif;color:#183c33;margin:1px 0 3px;letter-spacing:-.05em}
+#shareChoices p{font-size:14px;line-height:1.65;margin:0 0 16px;color:#555e56}
+#shareChoices #shareInvite{width:100%;border-radius:9px;background:#1a3d34;color:#fffaf0;font-size:16px}
+#shareChoices .shareOptions{display:flex;gap:8px;margin-top:8px}
+#shareChoices .shareOptions button{flex:1;border-radius:9px;border:1px solid #d9d6ca;font-size:14px;background:#fffefa}
+#shareChoices .shareOptions button[aria-expanded=true]{background:#e8f0e9;border-color:#b1cbbb}
+#shareChoices button:focus-visible{outline:3px solid #b58651;outline-offset:2px}
+#shareResult:not(:empty){background:#e8f1e8;border-radius:9px;padding:10px 12px;font-size:14px;margin-top:12px}
+#shareChoices #shareManual{width:100%;margin:10px 0 0;resize:none;font:400 16px/1.5 system-ui,sans-serif;word-break:break-all;-webkit-user-select:text;user-select:text}
+#shareCode{margin:16px auto 0;text-align:center}
+#shareChoices #shareCode canvas{display:block;position:static;margin:auto;width:min(100%,278px);height:auto;max-width:100%;image-rendering:pixelated;border-radius:8px}
+#shareChoices #shareCode p{margin:8px 0 0}
+@media(max-width:350px){
+ #shareChoices{padding:14px}#shareChoices img{width:58px;height:58px}
+ #shareChoices .shareOptions button{font-size:13px}
+}

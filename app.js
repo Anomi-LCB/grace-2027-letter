@@ -396,9 +396,11 @@ function choose(){
 }
 $('album').onclick=$('more').onclick=choose;
 async function copyText(txt){
- let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch{}
- if(!ok){let a=document.createElement('textarea');a.value=txt;$('inner').append(a);a.select();try{ok=document.execCommand('copy')}catch{}if(ok)a.remove()}
- $('feedback').textContent=ok?'복사했습니다. 카카오톡 대화창에 붙여 넣어 주세요.':'선택한 내용을 길게 눌러 복사해 주세요.';
+ const host=$('inner'),feedback=$('feedback');host.querySelector('#manualCopy')?.remove();
+ const ok=await cardShare.copy(txt,host);if(!feedback.isConnected)return;
+ feedback.textContent=ok?'복사했습니다. 카카오톡 대화창에 붙여 넣어 주세요.':'선택한 내용을 길게 눌러 복사해 주세요.';
+ if(!ok){const field=document.createElement('textarea');field.id='manualCopy';field.readOnly=true;field.rows=4;field.setAttribute('aria-label','직접 복사할 내용');field.value=txt;
+  field.onclick=()=>cardShare.selectAll(field);feedback.before(field);cardShare.selectAll(field);field.scrollIntoView({block:'nearest'})}
 }
 function sharing(full=false){
  const list=(l,ix,get)=>l.map((v,k)=>'<option value="'+k+'" '+(k===ix?'selected':'')+'>'+get(v,k)+'</option>').join('');
@@ -410,7 +412,7 @@ function sharing(full=false){
  '<p class="info">이름과 직함은 링크에 포함됩니다. 보내는 분 이름을 비우면 서명이 생략됩니다.</p>'+
  '<textarea id="link" readonly rows="2" aria-label="공유 링크"></textarea>'+
  '<button class="primary" id="copyInvite">카톡 문구와 링크 함께 복사</button>'+
- (navigator.share?'<button class="second" id="device">휴대폰 공유 메뉴 열기</button>':'')+
+ '<button type="button" class="second" id="device">공유하기</button>'+
  '<button class="second" id="copyLink">링크만 복사</button>'+
  '<button class="second" id="apply">이 이름으로 미리보기</button>'+
  (location.protocol.startsWith('http')?'<a id="studioOpen" class="second" target="_blank" rel="noopener">연하장 만들기에서 열기 ↗</a>':'');
@@ -418,6 +420,7 @@ function sharing(full=false){
  let who=groups[grp],num=n,from=sign,link='',r=recipient;
  const writer=senderFields.editor($('senderFields'),update);writer.reset(sign,titleHint);$('recipient').value=r;
  function update(){
+ $('manualCopy')?.remove();
  const author=writer.read();from=author.signature;r=tidyName($('recipient').value,18);link=makeLink(who,num,from,r,author.length);$('link').value=link;
  let greeting=recipientLine(r,who);
  $('summary').textContent=greeting+'\n'+books[num].title+(from?'\n'+from:'');$('cover').src=asset('tile'+num+'.jpg');$('feedback').textContent='';
@@ -429,7 +432,10 @@ function sharing(full=false){
  }
  $('copyInvite').onclick=()=>copyText(messageFor(who,num,r,from,link));
  $('recipient').oninput=update;$('link').onclick=e=>e.target.select();$('copyLink').onclick=()=>copyText(link);
- if($('device'))$('device').onclick=async()=>{try{await navigator.share({title:books[num].title,text:recipientLine(r,who)+' 새해 복 많이 받으세요.'+(from?'\n'+from:''),url:link})}catch(e){if(e.name!=='AbortError')copyText(link)}};
+ $('device').onclick=()=>cardShare.open({
+  title:books[num].title,text:recipientLine(r,who)+' 새해 복 많이 받으세요.'+(from?'\n'+from:''),url:link,
+  invite:messageFor(who,num,r,from,link),image:$('cover').src,recipient:recipientLine(r,who),signature:from
+ });
  $('apply').onclick=()=>{
  let end=ended;titleHint=writer.read().length;close();recipient=r;g=address(who,r);sign=from;start(num);if(end)finish();
  if(location.protocol.startsWith('http'))history.replaceState({},'',new URL(link).pathname+new URL(link).search+new URL(link).hash)

@@ -1,6 +1,16 @@
 const assetRoot=document.querySelector('base');if(assetRoot)assetRoot.href=document.baseURI;
 const $=id=>document.getElementById(id),stage=$('stage'),view=$('view'),V=view.getContext('2d'),s=$('story'),dialog=$('panel'),music=$('music'),bell=$('bell');
-const params=currentLetterParams(),data=document.body.dataset,saveData=window.localData||{},asset=file=>saveData[file]||(/\.(jpg|webp|mp4)$/.test(file)?file+'?v=14':file);
+const isPresent=/^#n=/.test(location.hash)||new URLSearchParams(location.search).has('gift');
+let greetingPlayer=null,opening=null;
+if(isPresent){
+ stage.inert=true;stage.hidden=true;
+ const css=document.createElement('link');css.href='voiced.css?v=29';css.rel='stylesheet';document.head.append(css);
+ opening=document.createElement('div');opening.id='openingLetter';opening.setAttribute('role','status');opening.textContent='음성 편지를 열고 있습니다.';document.body.prepend(opening);
+}
+window.addEventListener('hashchange',()=>{
+ if(isPresent||/^#n=/.test(location.hash))location.reload()
+});
+const params=isPresent?new URLSearchParams():currentLetterParams(),data=document.body.dataset,saveData=window.localData||{},asset=file=>saveData[file]||(/\.(jpg|webp|mp4)$/.test(file)?file+'?v=14':file);
 // Keep the original inscription on old cards without prefilling a new sender.
 let shareSign=tidyName(params.get('from'),32);
 let recipient=tidyName(params.get('to'),18),g=address(groups[+data.g||0],recipient),n=+data.n||g.first,sign=params.has('from')||data.send==='1'?shareSign:defaultSignature,step=0,pos=0,drag=null,anim=null,ended=false,dpr=2,ready=false,notifyTimer,origin=performance.now(),last=0,now=0,panelMode='';
@@ -264,6 +274,8 @@ function renderStamp(){
  show($('months'),n===8&&step===1);$('action').hidden=false;if(n===8&&step===1)monthUI();fit9();tapCue.reset();
 }
 function start(num){
+ if(isPresent&&num!==+data.n)return;
+ greetingPlayer?.reset();
  stopWatch();n=num;cinema.select(n);step=0;pos=0;sheet=0;anim=null;drag=null;ended=false;bursts=[];origin=performance.now();now=0;
  if(n===5)frostInit();if(ready&&!ready11(num)){const want=num;request11(num).then(()=>{if(n!==want)return;if(want===4&&!step&&!watchActive&&!ended)watchStartUI(watchOpt||!music.paused);else redraw()})}
  const book=books[n];document.title=book.title+' · '+g.name;
@@ -360,14 +372,16 @@ function month(delta){
 }
 $('prev').onclick=()=>month(-1);$('next').onclick=()=>month(1);
 $('action').onclick=()=>act([116,283,156,90,289][step],[308,402,259,421,295][step]);
-function finish(){
- if(!ready11(n)){const book=n;request11(n).then(()=>{if(book===n&&ready11(n))finish();else if(book===n)note("그림을 불러오지 못했어요. 다시 열어 주세요.")});return}
+function finish(listen=false){
+ if(isPresent&&(!greetingPlayer||!ready||ended))return;
+ if(!ready11(n)){const book=n;request11(n).then(()=>{if(book===n&&ready11(n))finish(listen);else if(book===n)note("그림을 불러오지 못했어요. 다시 열어 주세요.")});return}
  stopWatch();cinema.clear();ended=true;drag=null;anim=null;show(s,false);show($('finish'),true);$('date').innerHTML='2027 <i>✦</i> 01.01';
  let out=still(n,g,sign);const longCard9=out.height>2210;$('card').src=out.toDataURL('image/jpeg',.963);out.width=0;
  $('card').alt=letterWords(n,g,sign);$('finish').classList.toggle('scroll9',longCard9);$('finish').scrollTop=0;$('finish').classList.add('bloom');
- if(document.activeElement===$('action'))$('save').focus({preventScroll:true})
+ if(greetingPlayer){greetingPlayer.go(listen===true);$('toggleGreeting')?.focus({preventScroll:true})}
+ else if(document.activeElement===$('action'))$('save').focus({preventScroll:true})
 }
-$('again').onclick=()=>{ $('toast').classList.remove('show');start(n) };
+$('again').onclick=()=>{ $('toast').classList.remove('show');start(n);if(isPresent)startMusic() };
 $('save').onclick=()=>{let a=document.createElement('a');a.href=$('card').src;a.download='2027_'+books[n].title+'.jpg';document.body.appendChild(a);a.click();a.remove();note('저장이 안 되면 이미지를 길게 눌러 주세요.')};
 function note(txt){let el=$('toast');el.textContent=txt;el.classList.add('show');clearTimeout(notifyTimer);notifyTimer=setTimeout(()=>el.classList.remove('show'),3600)}
 const soundButton=$('audio');
@@ -379,12 +393,14 @@ function showSound(){
  soundButton.title=soundOn?(music.paused?'첫 터치에 음악이 시작됩니다 · 소리 끄기':'소리 끄기'):'소리 켜기';
 }
 function pauseSound(){
+ greetingPlayer?.pause();
  playingRequest++;
  music.pause();watch.pause();bell.pause();watchOpt=false;watchAudible=false;
  if(watchActive){$('action').disabled=false;$('action').textContent='초침 소리와 함께 보기'}
  showSound()
 }
 function startMusic(manual=false){
+ if(isPresent&&(!greetingPlayer||greetingPlayer.busy()))return;
  if(!soundOn||document.hidden||!music.paused)return;
  const key=++playingRequest;
  const pending=music.play();
@@ -399,9 +415,10 @@ function startMusic(manual=false){
 music.onplay=music.onpause=showSound;
 soundButton.onclick=()=>{
  soundOn=!soundOn;showSound();
- if(soundOn)startMusic(true);else pauseSound()
+ if(soundOn){if(!greetingPlayer?.resumeVoice())startMusic(true)}else pauseSound()
 };
 function unlockSound(e){
+ if(isPresent&&e.target.closest?.('#toggleGreeting,#playGreeting'))return;
  if(!soundOn||!music.paused||e.target?.closest?.('#audio')||e.composedPath().includes(soundButton))return;
  if(e.type==='keydown'&&(e.repeat||e.altKey||e.ctrlKey||e.metaKey||!['Enter',' '].includes(e.key)))return;
  startMusic()
@@ -421,6 +438,7 @@ function panel(title,html,key){
 function close(){if(panelMode==='sender'&&data.send==='1'){data.send='0';start(n)}dialog.close()}
 $('close').onclick=close;dialog.onclick=e=>{if(e.target===dialog&&!(e.clientX>=dialog.getBoundingClientRect().left&&e.clientX<=dialog.getBoundingClientRect().right&&e.clientY>=dialog.getBoundingClientRect().top&&e.clientY<=dialog.getBoundingClientRect().bottom))close()};
 function choose(){
+ if(isPresent)return;
  panel('스물다섯 편의 새해 인사','<button id="direct" class="second">지금 연하장의 편지만 읽기</button><div class="tiles">'+books.slice(1).map((v,i)=>'<button data-idx="'+(i+1)+'"><img alt="" src="'+asset('tile'+(i+1)+'.jpg')+'">'+v.title+'</button>').join('')+'</div>','gallery');
  document.querySelectorAll('[data-idx]').forEach(el=>el.onclick=()=>{
  let num=+el.dataset.idx;close();start(num);
@@ -437,6 +455,7 @@ async function copyText(txt){
   field.onclick=()=>cardShare.selectAll(field);feedback.before(field);cardShare.selectAll(field);field.scrollIntoView({block:'nearest'})}
 }
 function sharing(full=false){
+ if(isPresent)return;
  const list=(l,ix,get)=>l.map((v,k)=>'<option value="'+k+'" '+(k===ix?'selected':'')+'>'+get(v,k)+'</option>').join('');
  const grp=groups.findIndex(a=>a.key===g.key);
  let html='<div class="fields">'+(full?'<label>받는 공동체<select id="audience">'+list(groups,grp,a=>a.name)+'</select></label><label>연하장<select id="choice">'+list(books.slice(1),n-1,b=>b.title)+'</select></label>':'')+
@@ -482,6 +501,7 @@ function sharing(full=false){
 
 // After closing, only forward the unchanged card. Never gate the viewer itself.
 function forwardCard(){
+ if(isPresent)return;
  const link=location.href;
  const html='<div id="thumb"><img alt="" id="cover"><span id="summary"></span></div>'+
  '<p class="info">연하장 만들기가 마감되었습니다. 이 편지의 이름과 내용을 그대로 전달할 수 있어요.</p>'+
@@ -508,6 +528,7 @@ window.addEventListener('creationended',()=>{
  }
 });
 $('share').onclick=async()=>{
+ if(isPresent)return;
  if(location.protocol==='file:'){sharing(false);return}
  if(typeof creationWindow==='undefined'){forwardCard();return}
  if(dialog.open)return;
@@ -520,10 +541,33 @@ function request11(k){return Promise.all(art11(k).map(getArt))}
 window.loadAllArt=()=>Promise.all(books.slice(1).map((b,j)=>request11(j+1)));
 function fonts(){return Promise.all(['500 20px Serif','600 22px Serif','400 26px Ink','500 60px Numeral','600 72px Numeral'].map(f=>document.fonts.load(f).catch(()=>{})))}
 async function setup(){
+ if(isPresent){
+  let post;
+  try{
+   post=await import(new URL('parcel.js?v=29',document.baseURI).href);
+   const item=await post.receipt();
+   recipient=item.person;g=address(item.team,recipient);sign=shareSign=item.signature;titleHint=item.params.get('tlen');
+   greetingPlayer=post.attach(item,{
+    direct:()=>{if(ready&&!dialog.open&&!ended)finish(true)},
+    unmute:()=>{soundOn=true;showSound()},audible:()=>soundOn,notice:note,
+    duck:()=>{++playingRequest;music.pause();bell.pause();watch.pause()},
+    resume:()=>{if(soundOn&&!document.hidden)startMusic()}
+   });
+   stage.hidden=false
+  }catch(err){
+   if(post)post.failure(opening,err);
+   else{
+    opening.textContent='인사를 불러오지 못했습니다. 연결을 확인해 주세요.';
+    const retry=document.createElement('button');retry.textContent='다시 열기';retry.onclick=()=>location.reload();opening.append(retry)
+   }
+   return
+  }
+ }
+
  if(data.send==='1'){g=address(groups[0],'');n=11}
  const main=books[n].image;
  const art=main?request11(n):Promise.resolve();start(n);setSize();new ResizeObserver(setSize).observe(stage);requestAnimationFrame(tick);
- await Promise.all([fonts(),art,getArt('floral')]);cache.fw=cache.vigilPlate=cache.fortunePlate=null;fit9();redraw();ready=true;tapCue.reset();window.cardReady=true;if(n===4)watchStartUI(soundOn&&!music.paused);
+ await Promise.all([fonts(),art,getArt('floral')]);cache.fw=cache.vigilPlate=cache.fortunePlate=null;fit9();redraw();ready=true;tapCue.reset();window.cardReady=true;if(isPresent){stage.inert=false;opening?.remove()}if(n===4)watchStartUI(soundOn&&!music.paused);
  if(data.send==='1')sharing(true);
 
 }

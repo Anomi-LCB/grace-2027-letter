@@ -300,6 +300,7 @@ function readInvitation(){
  const hits=Array.from(raw.matchAll(/https:\/\/(?:anomi-lcb\.github\.io\/grace-2027-letter\/|grace-2027-letter\.anomi-7\.chatgpt\.site\/)[^\s]*/gi));
  const match=hits.at(-1);
  if(!match)throw Error('missing');
+ if(match[0].includes('gift=')||match[0].includes('#n='))throw Error('received letter');
  const u=new URL(match[0]),site=u.origin==='https://grace-2027-letter.anomi-7.chatgpt.site'?u.origin+'/':BASE;
  if(!u.href.startsWith(site)||(u.hash&&!/^#[ez]=/.test(u.hash)))throw Error('unknown');
  const path=u.pathname.slice(new URL(site).pathname.length).replace(/index\.html$/,'');

@@ -55,9 +55,6 @@ h2{margin:0;font:650 21px Serif,serif;letter-spacing:-.04em}
 #inner{padding:0 21px 24px}
 #inner p{font-size:15px;line-height:1.6;margin:0 0 18px}
 #inner .info{font-size:14px;color:#6a5849;margin-top:10px}
-.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:17px 12px}
-.tiles button{display:flex;flex-direction:column;justify-content:flex-start;gap:8px;font:600 15px/1.4 Serif;letter-spacing:-.055em}
-.tiles img{width:100%;aspect-ratio:1.2;object-fit:cover;border-radius:9px;background:#dfd5ca}
 .primary,.second{border-radius:10px;min-height:48px;padding:11px 13px;font-weight:600;width:100%;margin-top:9px;font-size:15px;letter-spacing:-.03em}
 .primary{background:#203b39;color:white}.primary:hover{background:#355856}.second{border:1px solid #dfd1bd}.second:hover,#close:hover{background:#eee6d4}
 .fields{display:grid;gap:12px}.fields label{display:block;font-size:14px;font-weight:600}.fields input,.fields select,textarea{margin-top:5px;width:100%;border:1px solid #dfd1bd;background:#fffefa;color:#342f2e;border-radius:9px;padding:11px 12px;display:block;line-height:1.5;font-weight:400;max-width:100%}
@@ -164,10 +161,7 @@ body:has(#stage[data-book="10"]):before{opacity:var(--sky,0)}
 #stage[data-book="7"] #verse{font-size:7cqw}
 #stage[data-book="7"]:not([data-step="0"]) #verse{font:400 11cqw Ink}
 #studioOpen{width:100%;padding:10px 0;text-decoration:underline}
-#direct{margin:6px auto 21px}
 #feedback:not(:empty){position:sticky;bottom:0;padding:10px 12px;border-radius:9px;background:#e4f0e4;color:#1c4936;z-index:3}
-#panel[data-mode=gallery] .tiles button{line-height:1.35}
-#panel[data-mode=gallery] .tiles img{aspect-ratio:1}
 #stage[data-press="yes"] .endbar{padding-bottom:2px}
 
 
@@ -342,3 +336,17 @@ body:has(#shareChoices[open]){overflow:hidden}
  #tapCue.show svg{animation:tapTrace 5.8s ease-in-out .62s infinite}
  @keyframes tapTrace{0%,38%,100%{transform:translateY(0)}9%,25%{transform:translate(-1px,var(--tap-distance))}16%,32%{transform:translateY(0)}}
 }
+/* A reading shortcut at the same place as the narrated card's listen button. */
+#readLetter{gap:5px;border-radius:22px;min-height:40px;padding:6px 10px;color:#fff6df;background:#091b28c9;border:1px solid #fff0ce85;font:600 14px/1.3 system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-.045em;white-space:nowrap}
+#readLetter svg{width:17px;height:17px;color:#f6d493}
+#readLetter:hover{background:#10232eec}
+#readLetter:disabled{cursor:default}
+#readLetter[hidden]~.right{margin-left:auto}
+#panel[data-mode=forward] .info{line-height:1.6;margin:0 0 6px}
+#panel[data-mode=forward] #link{color:#5c574d;background:#fffdf9}
+#letterError{width:min(88%,390px);padding:20px 10px;text-align:center;position:relative;line-height:1.75}
+#letterError h1{font:600 23px/1.5 Serif,serif;color:#ffe0a9}
+#letterError p{font-size:16px}
+@container(max-width:395px){#stage:not(.withNote) #date{font-size:16px;letter-spacing:1px}}
+@container(max-width:346px){#readLetter{padding:0;width:44px;height:44px;background:transparent;border:0}#readLetter span{display:none}#readLetter svg{width:21px;height:21px;color:inherit}}
+@container(max-width:290px){#stage:not(.withNote) #date{display:none}}

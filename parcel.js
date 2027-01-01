@@ -103,16 +103,16 @@ export function failure(el,e){
 const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 export function attach(letter,callbacks){
  const by=id=>document.getElementById(id);
- const stage=by('stage'),finish=by('finish'),bar=finish.querySelector('.endbar'),album=by('album');
+ const stage=by('stage'),finish=by('finish'),bar=finish.querySelector('.endbar'),shortcut=by('readLetter')||by('album');
  const audio=new Audio(),track=URL.createObjectURL(letter.record);
  audio.preload='auto';audio.setAttribute('playsinline','');audio.disableRemotePlayback=true;audio.src=track;
  const icon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4" stroke-width="2.2"/></svg>';
  stage.classList.add('withNote');
- by('share').hidden=true;by('share').onclick=null;by('more').hidden=true;by('more').onclick=null;
+ by('share').hidden=true;by('share').onclick=null;by('more')?.remove();
  const topButton=document.createElement('button');topButton.id='playGreeting';topButton.type='button';
  topButton.innerHTML=icon+'<span>목소리 듣기</span>';topButton.setAttribute('aria-label','편지 열고 목소리 듣기');
  if(letter.personal){topButton.querySelector('span').textContent='편지 듣기';topButton.setAttribute('aria-label','편지를 열고 전체 낭독 듣기')}
- album.replaceWith(topButton);
+ shortcut.replaceWith(topButton);
  const el=document.createElement('div');el.id='spoken';el.innerHTML='<button type="button" id="toggleGreeting"><span class="roundPlay" aria-hidden="true"></span><span class="spokenLabel"></span><span class="voiceWave" aria-hidden="true"></span><span class="spokenTime"></span></button><div class="endActions"></div>';
  bar.before(el);el.querySelector('.endActions').append(bar);
  if(letter.personal){

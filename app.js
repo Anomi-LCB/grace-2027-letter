@@ -102,15 +102,34 @@ if(isPresent){
 window.addEventListener('hashchange',()=>{
  if(isPresent||/^#n=/.test(location.hash))location.reload()
 });
-const params=isPresent?new URLSearchParams():currentLetterParams(),data=document.body.dataset,saveData=window.localData||{},asset=file=>saveData[file]||(/\.(jpg|webp|mp4)$/.test(file)?file+'?v=14':file);
+// Never substitute a different design or default letter for a broken custom link.
+let damagedLetter=false;
+function deliveredParams(){
+ if(isPresent)return new URLSearchParams();
+ try{
+  const index=Number(document.body.dataset.n);
+  const {params,diff}=parseLetterLink(location,index);
+  if(diff.length)rewrite9(index,diff);
+  return params
+ }catch{damagedLetter=true;return new URLSearchParams()}
+}
+const params=deliveredParams(),data=document.body.dataset,saveData=window.localData||{},asset=file=>saveData[file]||(/\.(jpg|webp|mp4)$/.test(file)?file+'?v=14':file);
 // Keep the original inscription on old cards without prefilling a new sender.
-let shareSign=tidyName(params.get('from'),32);
-let recipient=tidyName(params.get('to'),18),g=address(groups[+data.g||0],recipient),n=+data.n||g.first,sign=params.has('from')||data.send==='1'?shareSign:defaultSignature,step=0,pos=0,drag=null,anim=null,ended=false,dpr=2,ready=false,notifyTimer,origin=performance.now(),last=0,now=0,panelMode='';
+let recipient=tidyName(params.get('to'),18),g=address(groups[+data.g||0],recipient),sign=params.has('from')?tidyName(params.get('from'),32):defaultSignature,step=0,pos=0,drag=null,anim=null,ended=false,dpr=2,ready=false,notifyTimer,origin=performance.now(),last=0,now=0;
+// Only the sender's separate studio selects a design. The viewer can replay this one.
+const n=Number(data.n),receivedURL=location.href;
+const readLetter=$('readLetter')||$('album');
+if(readLetter.id!=='readLetter'){
+ readLetter.id='readLetter';readLetter.setAttribute('aria-label','이 편지 바로 읽기');
+ readLetter.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.2"/><path d="m3 6 7.9 6.1a1.8 1.8 0 0 0 2.2 0L21 6M3.2 18.5l6.4-6.1m4.8 0 6.4 6.1"/></svg>';$('more')?.remove()
+}
+readLetter.disabled=true;
+if(window.parent!==window)readLetter.hidden=true;
+readLetter.onclick=()=>{
+ if(ready&&!dialog.open&&!ended){finish();if(ended)$('again').focus({preventScroll:true})}
+};
 const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const show=(el,yes)=>{el.hidden=!yes};
-function clean(v){return Array.from(v.replace(/[\u0000-\u001F\u007F\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,24).join('')}
-let titleHint=params.get('tlen');
-function urlFor(group,num,signature){return makeLink(group,num,signature,recipient,titleHint)}
 function setSize(){dpr=clamp(devicePixelRatio||1,1.5,n>10?2:2.65);let {clientWidth:w,clientHeight:h}=stage;view.width=Math.round(dpr*w);view.height=Math.round(dpr*h);aspect=clamp(2*w/h,.87,1.07);V.setTransform(view.width/390,0,0,view.height/780,0,0);cinema.layout();fit9();redraw()}
 const watch=$('watch'),replay=$('listen');
 let watchActive=false,watchAudible=false,watchOpt=false,watchStart=0;
@@ -365,10 +384,11 @@ function renderStamp(){
  for(let el of [$('verse'),$('action')]){el.classList.remove('bloom');void el.offsetWidth;el.classList.add('bloom')}
  show($('months'),n===8&&step===1);$('action').hidden=false;if(n===8&&step===1)monthUI();fit9();tapCue.reset();
 }
-function start(num){
- if(isPresent&&num!==+data.n)return;
+function start(num=n){
+ if(num!==n||damagedLetter)return;
+ readLetter.style.visibility='';
  greetingPlayer?.reset();
- stopWatch();n=num;cinema.select(n);step=0;pos=0;sheet=0;anim=null;drag=null;ended=false;bursts=[];origin=performance.now();now=0;
+ stopWatch();cinema.select(n);step=0;pos=0;sheet=0;anim=null;drag=null;ended=false;bursts=[];origin=performance.now();now=0;
  if(n===5)frostInit();if(ready&&!ready11(num)){const want=num;request11(num).then(()=>{if(n!==want)return;if(want===4&&!step&&!watchActive&&!ended)watchStartUI(watchOpt||!music.paused);else redraw()})}
  const book=books[n];document.title=book.title+' · '+g.name;
  document.documentElement.style.setProperty('--tone',book.color);
@@ -466,8 +486,9 @@ $('prev').onclick=()=>month(-1);$('next').onclick=()=>month(1);
 $('action').onclick=()=>act([116,283,156,90,289][step],[308,402,259,421,295][step]);
 function finish(listen=false){
  if(isPresent&&(!greetingPlayer||!ready||ended))return;
+ if(damagedLetter||!ready||ended)return;
  if(!ready11(n)){const book=n;request11(n).then(()=>{if(book===n&&ready11(n))finish(listen);else if(book===n)note("그림을 불러오지 못했어요. 다시 열어 주세요.")});return}
- stopWatch();cinema.clear();ended=true;drag=null;anim=null;show(s,false);show($('finish'),true);$('date').innerHTML='2027 <i>✦</i> 01.01';
+ readLetter.style.visibility='hidden';stopWatch();cinema.clear();ended=true;drag=null;anim=null;show(s,false);show($('finish'),true);$('date').innerHTML='2027 <i>✦</i> 01.01';
  let out=still(n,g,sign);const longCard9=out.height>2210;$('card').src=out.toDataURL('image/jpeg',.963);out.width=0;
  $('card').alt=letterWords(n,g,sign);$('finish').classList.toggle('scroll9',longCard9);$('finish').scrollTop=0;$('finish').classList.add('bloom');window.letterUsage?.read();
  if(greetingPlayer){greetingPlayer.go(listen===true);$('toggleGreeting')?.focus({preventScroll:true})}
@@ -493,7 +514,7 @@ function pauseSound(){
 }
 function startMusic(manual=false){
  if(isPresent&&(!greetingPlayer||greetingPlayer.busy()))return;
- if(!soundOn||document.hidden||!music.paused)return;
+ if(damagedLetter||!soundOn||document.hidden||!music.paused)return;
  const key=++playingRequest;
  const pending=music.play();
  if(manual&&n===4&&!step&&!ended&&!dialog.open&&ready)listenAgain();
@@ -524,21 +545,11 @@ window.addEventListener('pageshow',e=>{if(e.persisted)startMusic()});
 showSound();startMusic();
 
 function panel(title,html,key){
- panelMode=key;$('modalTitle').textContent=title;dialog.dataset.mode=key;if(watchActive)watch.pause();$('inner').innerHTML=html+'<div aria-live="polite" id="feedback"></div>';
+ $('modalTitle').textContent=title;dialog.dataset.mode=key;if(watchActive)watch.pause();$('inner').innerHTML=html+'<div aria-live="polite" id="feedback"></div>';
  if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
 }
-function close(){if(panelMode==='sender'&&data.send==='1'){data.send='0';start(n)}dialog.close()}
+function close(){dialog.close()}
 $('close').onclick=close;dialog.onclick=e=>{if(e.target===dialog&&!(e.clientX>=dialog.getBoundingClientRect().left&&e.clientX<=dialog.getBoundingClientRect().right&&e.clientY>=dialog.getBoundingClientRect().top&&e.clientY<=dialog.getBoundingClientRect().bottom))close()};
-function choose(){
- if(isPresent)return;
- panel('스물다섯 편의 새해 인사','<button id="direct" class="second">지금 연하장의 편지만 읽기</button><div class="tiles">'+books.slice(1).map((v,i)=>'<button data-idx="'+(i+1)+'"><img alt="" src="'+asset('tile'+(i+1)+'.jpg')+'">'+v.title+'</button>').join('')+'</div>','gallery');
- document.querySelectorAll('[data-idx]').forEach(el=>el.onclick=()=>{
- let num=+el.dataset.idx;close();start(num);
- if(location.protocol.startsWith('http')){const u=new URL(urlFor(g,num,sign));history.replaceState({},'',u.pathname+u.search+u.hash)}
- });
- $('direct').onclick=()=>{close();finish()}
-}
-$('album').onclick=$('more').onclick=choose;
 async function copyText(txt){
  const host=$('inner'),feedback=$('feedback');host.querySelector('#manualCopy')?.remove();
  const ok=await cardShare.copy(txt,host);if(!feedback.isConnected)return;
@@ -546,62 +557,17 @@ async function copyText(txt){
  if(!ok){const field=document.createElement('textarea');field.id='manualCopy';field.readOnly=true;field.rows=4;field.setAttribute('aria-label','직접 복사할 내용');field.value=txt;
   field.onclick=()=>cardShare.selectAll(field);feedback.before(field);cardShare.selectAll(field);field.scrollIntoView({block:'nearest'})}
 }
-function sharing(full=false){
- if(isPresent)return;
- const list=(l,ix,get)=>l.map((v,k)=>'<option value="'+k+'" '+(k===ix?'selected':'')+'>'+get(v,k)+'</option>').join('');
- const grp=groups.findIndex(a=>a.key===g.key);
- let html='<div class="fields">'+(full?'<label>받는 공동체<select id="audience">'+list(groups,grp,a=>a.name)+'</select></label><label>연하장<select id="choice">'+list(books.slice(1),n-1,b=>b.title)+'</select></label>':'')+
- '<label>받는 분 이름 <small>· 선택</small><input id="recipient" maxlength="18" placeholder="비워 두면 전체 인사로 보내요" autocomplete="off"></label>'+
- '<div id="senderFields" class="senderFields"></div></div>'+
- '<div id="thumb"><img alt="" id="cover"><span id="summary"></span></div>'+
- '<p class="info">이름과 직함은 링크에 포함됩니다. 보내는 분 이름을 비우면 서명이 생략됩니다.</p>'+
- '<textarea id="link" readonly rows="2" aria-label="공유 링크"></textarea>'+
- '<button class="primary" id="copyInvite">카톡 문구와 링크 함께 복사</button>'+
- '<button type="button" class="second" id="device">공유하기</button>'+
- '<button class="second" id="copyLink">링크만 복사</button>'+
- '<button class="second" id="apply">이 이름으로 미리보기</button>'+
- (location.protocol.startsWith('http')?'<a id="studioOpen" class="second" target="_blank" rel="noopener">연하장 만들기에서 열기 ↗</a>':'');
- panel(full?'연하장 보내기':'이 연하장 공유하기',html,full?'sender':'share');
- let who=groups[grp],num=n,from=shareSign,link='',r=recipient;
- const writer=senderFields.editor($('senderFields'),update);writer.reset(shareSign,titleHint);$('recipient').value=r;
- function update(){
- $('manualCopy')?.remove();
- const author=writer.read();from=author.signature;r=tidyName($('recipient').value,18);link=makeLink(who,num,from,r,author.length);$('link').value=link;
- let greeting=recipientLine(r,who);
- $('summary').textContent=greeting+'\n'+books[num].title+(from?'\n'+from:'');$('cover').src=asset('tile'+num+'.jpg');$('feedback').textContent='';
- if($('studioOpen'))$('studioOpen').href=studioLink(link,who,num)
- }
- if(full){
- $('audience').onchange=()=>{who=groups[+$('audience').value];num=who.first;$('choice').value=num-1;update()};
- $('choice').onchange=()=>{num=+$('choice').value+1;update()};
- }
- $('copyInvite').onclick=()=>copyText(messageFor(who,num,r,from,link));
- $('recipient').oninput=update;$('link').onclick=e=>e.target.select();$('copyLink').onclick=()=>copyText(link);
- cardShare.bindTalk($('device'));
- $('device').onclick=()=>cardShare.open({
-  creating:true,
-  cover:shareCover(who,num),greeting:messageFor(who,num,r,'','').trim(),
-  title:books[num].title,text:recipientLine(r,who)+' 새해 복 많이 받으세요.'+(from?'\n'+from:''),url:link,
-  invite:messageFor(who,num,r,from,link),image:$('cover').src,recipient:recipientLine(r,who),signature:from
- });
- $('apply').onclick=()=>{
- let end=ended;titleHint=writer.read().length;close();recipient=r;g=address(who,r);sign=shareSign=from;start(num);if(end)finish();
- if(location.protocol.startsWith('http'))history.replaceState({},'',new URL(link).pathname+new URL(link).search+new URL(link).hash)
- };update()
-}
-
-
-// After closing, only forward the unchanged card. Never gate the viewer itself.
+// Forward the exact received URL, including its original personalized fragment.
 function forwardCard(){
- if(isPresent)return;
- const link=location.href;
+ if(damagedLetter||dialog.open||isPresent)return;
+ const link=receivedURL;
  const html='<div id="thumb"><img alt="" id="cover"><span id="summary"></span></div>'+
- '<p class="info">연하장 만들기가 마감되었습니다. 이 편지의 이름과 내용을 그대로 전달할 수 있어요.</p>'+
- '<textarea id="link" readonly rows="2" aria-label="공유 링크"></textarea>'+
+ '<p class="info">받는 분과 보낸 분의 이름, 편지 내용이 그대로 전달됩니다.</p>'+
+ '<textarea id="link" readonly rows="2" aria-label="받은 편지 링크"></textarea>'+
  '<button class="primary" id="copyInvite">카톡 문구와 링크 함께 복사</button>'+
  '<button type="button" class="second" id="device">공유하기</button>'+
  '<button class="second" id="copyLink">링크만 복사</button>';
- panel('이 연하장 공유하기',html,'forward');
+ panel('이 편지 그대로 공유하기',html,'forward');
  $('cover').src=asset('tile'+n+'.jpg');$('summary').textContent=g.name+'\n'+books[n].title+(sign?'\n'+sign:'');
  $('link').value=link;$('link').onclick=e=>e.target.select();
  const invite=messageFor(g,n,recipient,sign,link);
@@ -612,33 +578,28 @@ function forwardCard(){
   cover:shareCover(g,n),greeting:messageFor(g,n,recipient,'','').trim(),
   title:books[n].title,text:g.name+' 새해 복 많이 받으세요.'+(sign?'\n'+sign:''),url:link,
   invite,image:$('cover').src,recipient:g.name,signature:sign
- })
+ });
 }
-window.addEventListener('creationended',()=>{
- if(dialog.open&&panelMode==='share'){
-  $('shareChoices')?.close();forwardCard()
- }
-});
-$('share').onclick=async()=>{
- if(isPresent)return;
- if(location.protocol==='file:'){sharing(false);return}
- if(typeof creationWindow==='undefined'){forwardCard();return}
- if(dialog.open)return;
- const allowed=await creationWindow.start();
- if(!dialog.open){if(allowed)sharing(false);else forwardCard()}
-};
+$('share').onclick=forwardCard;
 document.addEventListener('keydown',e=>{if(dialog.open||e.target.closest('button,input,textarea,select'))return;if((e.key==='Enter'||e.key===' ')&&!ended){e.preventDefault();if(n===8&&step===1)month(1);else act()}if(n===8&&step&&!ended&&['ArrowLeft','ArrowRight'].includes(e.key))month(e.key==='ArrowLeft'?-1:1)});
 const loading={}; function getArt(name){if(loading[name])return loading[name];let img=new Image();images[name]=img;img.src=asset(name+'.webp');return loading[name]=img.decode().catch(()=>{delete loading[name]})}
 function request11(k){return Promise.all(art11(k).map(getArt))}
-window.loadAllArt=()=>Promise.all(books.slice(1).map((b,j)=>request11(j+1)));
 function fonts(){return Promise.all(['500 20px Serif','600 22px Serif','400 26px Ink','500 60px Numeral','600 72px Numeral'].map(f=>document.fonts.load(f).catch(()=>{})))}
 async function setup(){
+ if(damagedLetter){
+  stage.hidden=true;stage.inert=true;
+  const error=document.createElement('main');error.id='letterError';error.setAttribute('role','alert');
+  const title=document.createElement('h1'),tip=document.createElement('p');
+  title.textContent='이 편지를 열 수 없어요';
+  tip.textContent='받으신 카카오톡 메시지에서 원래 링크를 다시 열어 주세요.';
+  error.append(title,tip);document.body.prepend(error);return
+ }
  if(isPresent){
   let post;
   try{
-   post=await import(new URL('parcel.js?v=31',document.baseURI).href);
+   post=await import(new URL('parcel.js?v=32',document.baseURI).href);
    const item=await post.receipt();
-   recipient=item.person;g=address(item.team,recipient);sign=shareSign=item.signature;titleHint=item.params.get('tlen');
+   recipient=item.person;g=address(item.team,recipient);sign=item.signature;
    greetingPlayer=post.attach(item,{
     direct:()=>{if(ready&&!dialog.open&&!ended)finish(true)},
     unmute:()=>{soundOn=true;showSound()},audible:()=>soundOn,notice:note,
@@ -656,11 +617,9 @@ async function setup(){
   }
  }
 
- if(data.send==='1'){g=address(groups[0],'');n=11}
  const main=books[n].image;
  const art=main?request11(n):Promise.resolve();start(n);setSize();new ResizeObserver(setSize).observe(stage);requestAnimationFrame(tick);
- await Promise.all([fonts(),art,getArt('floral')]);cache.fw=cache.vigilPlate=cache.fortunePlate=null;fit9();redraw();ready=true;tapCue.reset();window.cardReady=true;window.letterUsage?.start(0);if(isPresent){stage.inert=false;opening?.remove()}if(n===4)watchStartUI(soundOn&&!music.paused);
- if(data.send==='1')sharing(true);
+ await Promise.all([fonts(),art,getArt('floral')]);cache.fw=cache.vigilPlate=cache.fortunePlate=null;fit9();redraw();ready=true;readLetter.disabled=false;tapCue.reset();window.cardReady=true;window.letterUsage?.start(0);if(isPresent){stage.inert=false;opening?.remove()}if(n===4)watchStartUI(soundOn&&!music.paused);
 
 }
 setup();
